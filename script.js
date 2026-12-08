@@ -1,7 +1,7 @@
 // ===== CONFIGURATION =====
-const TELEGRAM_BOT_TOKEN = "9026521235:AAFKbeOdzpJPWDTUi5SVkvW8sIwY-WqwV2s"; 
-const TELEGRAM_CHAT_ID = "9134985584";
-const IMGBB_API_KEY = "ac51019ce6f2b8b4c139c619a0699b96"; 
+const TELEGRAM_BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"; 
+const TELEGRAM_CHAT_ID = "YOUR_CHAT_ID_HERE";
+const IMGBB_API_KEY = "YOUR_IMGBB_API_KEY_HERE"; 
 
 // ===== DATA CONNECTION (Admin <-> User) =====
 const defaultProducts = [
@@ -132,7 +132,7 @@ async function checkout(){
  
  try { 
    localStorage.setItem("avexCart", JSON.stringify(cart)); 
-   localStorage.setItem("avexPurchaseTime", Date.now()); // Save purchase time for the timer
+   localStorage.setItem("avexPurchaseTime", Date.now());
  } catch(e) {}
  
  toast("Starting secure checkout...");
@@ -250,7 +250,23 @@ function renderReviews(){
  const a=[...JSON.parse(localStorage.getItem("avexReviews")||"[]"),...defaults].slice(0,6);
  $("reviewsList").innerHTML=a.map(r=>`<article class="review"><div class="reviewTop"><div class="reviewName">${esc(r.name)}${r.verified?`<div class="verified">✓ VERIFIED PURCHASE</div>`:""}</div><div class="stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</div></div><p>${esc(r.text)}</p></article>`).join("");
 }
-function attachTilt(){document.querySelectorAll(".tilt").forEach(el=>{if(el.dataset.ready)return;el.dataset.ready=1;el.addEventListener("pointermove",e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(900px) rotateX(${y*-8}deg) rotateY(${x*10}deg) translateZ(5px)`});el.addEventListener("pointerleave",()=>el.style.transform="")})}
+
+// FIXED: Only attach tilt on non-touch devices (desktops)
+function attachTilt(){
+  if (window.matchMedia("(pointer: coarse)").matches) return; // Skip mobile
+  
+  document.querySelectorAll(".tilt").forEach(el=>{
+    if(el.dataset.ready)return;
+    el.dataset.ready=1;
+    el.addEventListener("pointermove",e=>{
+      const r=el.getBoundingClientRect(),
+      x=(e.clientX-r.left)/r.width-.5,
+      y=(e.clientY-r.top)/r.height-.5;
+      el.style.transform=`perspective(900px) rotateX(${y*-8}deg) rotateY(${x*10}deg) translateZ(5px)`
+    });
+    el.addEventListener("pointerleave",()=>el.style.transform="")
+  })
+}
 
 function setHeroBest(type, btn) {
   if (btn) {
