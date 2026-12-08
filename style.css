@@ -25,7 +25,16 @@ footer{padding:35px 7%;border-top:1px solid #181818;display:flex;justify-content
 .reveal{opacity:0;transform:translateY(80px) scale(.95) rotateX(-15deg);transition:opacity 0.9s ease-out, transform 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275);transform-origin:center bottom;will-change:opacity, transform}
 .reveal.visible{opacity:1;transform:none}
 .clickGlow{animation:cg .65s}@keyframes cg{35%{box-shadow:0 0 45px rgba(255,23,68,.75),inset 0 0 20px rgba(255,23,68,.18)}}
-@media(max-width:1000px){.products{grid-template-columns:repeat(2,1fr)}.hero,.featured{grid-template-columns:1fr}.infoGrid,.reviews{grid-template-columns:1fr}.heroScene{min-height:470px}}
+
+/* ===== FIX FOR MOBILE 3D TILT ===== */
+@media (max-width: 1000px) {
+  .hero, .featured { grid-template-columns: 1fr; }
+  .infoGrid, .reviews { grid-template-columns: 1fr; }
+  .heroScene { min-height: 470px; perspective: none; /* Disables 3D space on mobile */ }
+  .heroCard { transform: none !important; /* Forces the card to stay flat */ }
+  .featureVisual { transform: none !important; }
+}
+
 @media(max-width:760px){.nav{height:66px}.nav nav{display:none}.menu{display:block!important}.hero{padding:110px 6% 60px}.section{padding:80px 6%}.head{align-items:stretch;flex-direction:column}.head input{width:100%}.hero h1{font-size:58px}.heroCard{height:390px;width:270px}.o1{width:360px;height:360px}.o2{width:290px;height:290px}.reviewForm{grid-template-columns:1fr}.reviewForm textarea,.reviewForm small{grid-column:auto}.socials{grid-template-columns:1fr}footer{flex-direction:column;align-items:flex-start}}
 @media(max-width:480px){.products{grid-template-columns:1fr}.hero h1{font-size:50px}.featureVisual{min-height:370px}.featureVisual strong{font-size:60px}.community{padding:30px 20px}}
 
