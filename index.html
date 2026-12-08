@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#030303">
+<title>ΛVΞX — Creator Store</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="intro" class="intro">
+  <div class="intro-grid"></div>
+  <div class="intro-scan"></div>
+  <div class="intro-ring"></div>
+  <div class="intro-logo" data-text="ΛVΞX"><b>Λ</b>VΞX</div>
+  <div class="intro-boot">&gt; INITIALIZING AVEX_OS<span class="dots"></span></div>
+  <div class="intro-bar"><i></i></div>
+  <small>CREATIVE RESOURCES // 2026</small>
+</div>
+<div class="stars" id="stars"></div>
+<div class="flash" id="flash"></div>
+
+<!-- INTERACTIVE 3D SPACE CANVAS -->
+<canvas id="spaceCanvas" class="space-bg"></canvas>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-outline" id="cursorOutline"></div>
+
+<header class="nav">
+  <a class="logo" href="#home"><i>Λ</i>VΞX</a>
+  <nav id="navLinks">
+    <a href="#home">HOME</a><a href="#shop">SHOP</a><a href="#about">ABOUT</a><a href="#reviews">REVIEWS</a><a href="#contact">CONTACT</a>
+  </nav>
+  <div class="actions">
+    <button onclick="focusSearch()">⌕</button>
+    <button onclick="openCart()">🛒<em id="cartCount">0</em></button>
+    <button class="menu" onclick="toggleMenu()">☰</button>
+  </div>
+</header>
+
+<main>
+<section id="home" class="hero">
+  <div class="heroText reveal">
+    <p class="eyebrow">EDIT • CREATE • ELEVATE</p>
+    <h1 class="scramble-text" data-text="CREATOR STORE">CREATOR STORE</h1>
+    <p class="sub">Premium PFPs, presets, edits, songs, intro/outro packs, Twixtors and CC packs — built for creators.</p>
+    <div class="buttons"><a class="primary" href="#shop">EXPLORE SHOP →</a><a class="secondary" href="#community">JOIN COMMUNITY</a></div>
+    <div class="trust">⚡ DIGITAL DELIVERY　 ◈ CREATOR MADE　 ✦ PREMIUM ASSETS</div>
+    
+    <div class="hero-best reveal">
+      <p class="eyebrow">BEST OF THE MONTH</p>
+      <div class="hero-best-cats" id="heroBestCats">
+        <!-- Injected dynamically -->
+      </div>
+      <div class="hero-best-showcase" id="heroBestShowcase">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+  
+  <div class="heroScene reveal" id="heroScene">
+    <div class="orb o1 parallax-item" data-speed="0.1"></div>
+    <div class="orb o2 parallax-item" data-speed="-0.08"></div>
+    <div class="heroCard tilt parallax-item" data-speed="0.06"><small>AVEX / DROP 001</small><strong>ΛVΞX</strong><span>VISUAL<br>RESOURCES</span></div>
+    <b class="chip c1">PFP</b><b class="chip c2">PRESET</b><b class="chip c3">CC PACK</b>
+  </div>
+</section>
+
+<section id="shop" class="section">
+  <div class="head reveal">
+    <div><p class="eyebrow">AVEX MARKET</p><h2 class="scramble-text" data-text="CHOOSE YOUR DROP.">CHOOSE YOUR DROP.</h2></div>
+    <input id="search" placeholder="Search products..." oninput="renderProducts()">
+  </div>
+  
+  <div class="cats reveal">
+    <!-- Injected dynamically -->
+  </div>
+  <div id="products" class="products"></div>
+</section>
+
+<section class="featured section">
+  <div class="featureVisual tilt reveal">
+    <span>FEATURED DROP</span><strong>ΛVΞX</strong>
+  </div>
+  <div class="reveal"><p class="eyebrow">DROP 001 / LIMITED</p><h2 class="scramble-text" data-text="SHADOW PFP PACK">SHADOW<br><span>PFP PACK</span></h2><p class="sub">Dark cinematic profile visuals with a matching creator preset.</p><button class="primary" onclick="openProduct(1)">VIEW DROP →</button></div>
+</section>
+
+<section id="about" class="section">
+  <div class="head reveal"><div><p class="eyebrow">ABOUT ΛVΞX</p><h2 class="scramble-text" data-text="MORE THAN ASSETS.">MORE THAN <span>ASSETS.</span></h2></div></div>
+  <div class="infoGrid">
+    <article class="glass reveal"><b>01</b><h3>CREATOR FIRST</h3><p>Resources made to help editors create faster and make their work hit harder.</p></article>
+    <article class="glass reveal"><b>02</b><h3>APP COMPATIBILITY</h3><p>Show the editing app or file format before the customer buys.</p></article>
+    <article class="glass reveal"><b>03</b><h3>NEW DROPS</h3><p>Add new packs, visuals, sounds and creator tools whenever you want.</p></article>
+  </div>
+</section>
+
+<section id="reviews" class="section">
+  <div class="head reveal"><div><p class="eyebrow">COMMUNITY VOICE</p><h2 class="scramble-text" data-text="WHAT CREATORS SAY.">WHAT CREATORS <span>SAY.</span></h2></div></div>
+  <div id="reviewsList" class="reviews"></div>
+  <div class="reviewForm glass reveal">
+    <h3>LEAVE A REVIEW</h3>
+    <input id="reviewName" placeholder="Name / username">
+    <select id="reviewRating"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select>
+    <textarea id="reviewText" placeholder="Your review..."></textarea>
+    <button class="primary" onclick="submitReview()">POST REVIEW</button>
+    <small>For a real public store, connect this to a database.</small>
+  </div>
+</section>
+
+<section id="community" class="section">
+  <div class="community glass reveal">
+    <p class="eyebrow">JOIN THE AVEX COMMUNITY</p><h2 class="scramble-text" data-text="STAY IN THE LOOP.">STAY IN THE <span>LOOP.</span></h2>
+    <div class="socials">
+      <a href="https://t.me/+os3ZilXBG7kxMTk0" target="_blank">TELEGRAM<br><small>CHANNEL →</small></a>
+      <a href="https://instagram.com/avex.92" target="_blank">INSTAGRAM<br><small>@AVEX.92 →</small></a>
+      <a href="https://youtube.com/@avexedit465" target="_blank">YOUTUBE<br><small>@AVEXEDIT465 →</small></a>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="section contact">
+  <div class="glass reveal"><p class="eyebrow">CUSTOM CREATION</p><h2 class="scramble-text" data-text="HAVE AN IDEA?">HAVE AN IDEA?</h2><p class="sub">Custom PFP, edit, song, intro/outro, Twixtor or CC pack?</p><button class="primary" onclick="openCustom()">REQUEST CUSTOM →</button></div>
+</section>
+</main>
+
+<footer>
+  <div class="logo"><i>Λ</i>VΞX</div>
+  <p>TURNING IDEAS INTO VISUALS.</p>
+  <div class="footer-icons">
+    <a href="https://t.me/+os3ZilXBG7kxMTk0" target="_blank" title="Telegram">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+    </a>
+    <a href="https://instagram.com/avex.92" target="_blank" title="Instagram">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+    </a>
+    <a href="https://youtube.com/@avexedit465" target="_blank" title="YouTube">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+    </a>
+  </div>
+</footer>
+
+<div id="productModal" class="modal"><div class="modalBox"><button class="close" onclick="closeModal('productModal')">×</button><div id="productContent"></div></div></div>
+<div id="cartModal" class="modal"><div class="modalBox"><button class="close" onclick="closeModal('cartModal')">×</button><p class="eyebrow">YOUR CART</p><h2>CHECKOUT</h2><div id="cartItems"></div><div class="total"><b>TOTAL</b><b id="cartTotal">$0.00</b></div><button class="primary full" onclick="checkout()">CONTINUE TO PAYMENT →</button><small class="note">Real payment verification and protected downloads require a backend.</small></div></div>
+
+<div id="customModal" class="modal">
+  <div class="modalBox" style="width: min(600px, 95%);">
+    <button class="close" onclick="closeModal('customModal')">×</button>
+    <p class="eyebrow">CUSTOM CREATION</p>
+    <h2 style="margin-bottom: 20px;">MAKE IT <span>YOURS.</span></h2>
+    
+    <select id="customType">
+      <!-- Injected dynamically -->
+    </select>
+    
+    <textarea id="customDesc" placeholder="Describe exactly what you want..."></textarea>
+
+    <div class="media-upload-box" onclick="document.getElementById('customMedia').click()">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" style="color:#555; margin-bottom:10px;"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+      <p>Click to attach Image, Video or Audio (Optional)</p>
+      <small>Max size: 50MB</small>
+      <input type="file" id="customMedia" accept="image/*,video/*,audio/*" style="display:none;" onchange="previewMedia(this)">
+    </div>
+
+    <div id="mediaPreviewContainer" style="display:none;">
+      <p style="font-size:8px; color:#00e5ff; margin-bottom:5px;">ATTACHED FILE:</p>
+      <div id="mediaPreview"></div>
+    </div>
+
+    <button class="primary full" onclick="sendCustom()" style="margin-top: 15px;" id="sendCustomBtn">SEND REQUEST →</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
