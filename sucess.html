@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#030303">
+<title>ΛVΞX — Order Delivered</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{display:grid;place-items:center;min-height:100vh;padding:20px;}
+  .success-box{width:min(600px,100%);padding:40px;border:1px solid var(--red);background:linear-gradient(145deg,#0a0a0a,#030303);border-radius:20px;box-shadow:0 0 50px rgba(255,23,68,.15);text-align:center;position:relative;z-index:10;}
+  .success-box h1{font-size:30px;margin-bottom:10px;color:#fff;}
+  .success-box p{color:#888;font-size:11px;line-height:1.8;margin-bottom:20px;}
+  .delivery-item{background:#050505;border:1px solid #222;border-radius:12px;padding:20px;margin-bottom:15px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:15px;}
+  .delivery-item h3{font-size:12px;color:#fff;margin-bottom:5px;}
+  .delivery-item small{font-size:9px;color:#666;}
+  .download-btn{background:var(--red);color:#fff;border:none;padding:10px 18px;border-radius:6px;font-size:9px;letter-spacing:1.5px;cursor:pointer;text-decoration:none;white-space:nowrap;box-shadow:0 0 15px rgba(255,23,68,.4);transition:.2s;}
+  .download-btn:hover{transform:scale(1.05);box-shadow:0 0 25px rgba(255,23,68,.8);}
+  
+  /* 24H TIMER STYLES */
+  .timer-box {
+    margin-bottom: 30px;
+    padding: 15px;
+    border: 1px solid #333;
+    background: #090909;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .timer-box p {
+    color: var(--red);
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+  }
+  .timer-box h2 {
+    font-size: 24px;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255,255,255,0.2);
+  }
+  .expired-msg {
+    display: none;
+    color: var(--red);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="success-box">
+  <p class="eyebrow" style="justify-content:center; display:flex;">PAYMENT VERIFIED</p>
+  <h1>ORDER <span style="color:var(--red);">DELIVERED.</span></h1>
+  <p>Thank you for your purchase. Your secure downloads are ready below. <br><strong>Do not share these links.</strong></p>
+
+  <!-- 24 HOUR TIMER -->
+  <div class="timer-box" id="timerBox">
+    <p>LINKS EXPIRE IN:</p>
+    <h2 id="countdown">24:00:00</h2>
+  </div>
+
+  <!-- Download Area -->
+  <div id="deliveryList">
+    <!-- Files will be injected here -->
+  </div>
+
+  <!-- Expired Message -->
+  <div class="expired-msg" id="expiredMsg">
+    <p>These download links have expired for security reasons.</p>
+    <p>If you need to download your files again, please contact support on Telegram.</p>
+    <a href="https://t.me/avex.92" class="download-btn" style="margin-top:15px; display:inline-block;">CONTACT SUPPORT →</a>
+  </div>
+
+  <a href="index.html" class="primary full" style="text-decoration:none; margin-top:20px;">BACK TO STORE →</a>
+</div>
+
+<script src="success.js"></script>
+</body>
+</html>
