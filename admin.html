@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#030303">
+<title>ΛVΞX — Admin Control</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-box">
+    <div class="logo"><i>Λ</i>VΞX <span>ADMIN</span></div>
+    <p class="sub">Restricted Access. Authorized Personnel Only.</p>
+    <input type="email" id="adminEmail" placeholder="Admin Email">
+    <input type="password" id="adminPass" placeholder="Password">
+    <button class="primary full" onclick="loginAdmin()">AUTHENTICATE →</button>
+    <small id="loginError" style="color:var(--red); display:none;">ACCESS DENIED.</small>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="dashboard" style="display:none;">
+  <header class="admin-nav">
+    <div class="logo"><i>Λ</i>VΞX <span>ADMIN</span></div>
+    <div class="actions">
+      <a href="index.html" target="_blank" class="view-site">VIEW SITE ↗</a>
+      <button onclick="logoutAdmin()" class="logout">LOGOUT</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="glass stat-card">
+        <p class="eyebrow">TOTAL PRODUCTS</p>
+        <h2 id="statProducts">0</h2>
+      </div>
+      <div class="glass stat-card">
+        <p class="eyebrow">CATEGORIES</p>
+        <h2 id="statCategories">0</h2>
+      </div>
+      <div class="glass stat-card">
+        <p class="eyebrow">TOTAL ORDERS</p>
+        <h2 id="statOrders">0</h2>
+      </div>
+    </div>
+
+    <!-- CATEGORY MANAGER -->
+    <div class="section-title" style="margin-top: 30px;">
+      <h2>CATEGORY <span>MANAGER.</span></h2>
+    </div>
+    <div class="glass" style="margin-bottom: 50px;">
+      <div style="display:flex; gap:10px; margin-bottom: 20px;">
+        <input type="text" id="newCatInput" placeholder="New Category Name (e.g. 3D MODEL)" style="flex:1; padding:12px; background:#070707; border:1px solid #292929; color:#fff; border-radius:4px; outline:none;">
+        <button class="primary" onclick="addCategory()">ADD CATEGORY</button>
+      </div>
+      <div id="categoryList" class="category-list">
+        <!-- Categories will be injected here -->
+      </div>
+    </div>
+
+    <!-- PRODUCT MANAGER -->
+    <div class="section-title">
+      <h2>PRODUCT <span>MANAGER.</span></h2>
+      <button class="primary" onclick="openAddModal()">+ ADD PRODUCT</button>
+    </div>
+
+    <div class="glass table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>NAME</th>
+            <th>CATEGORY</th>
+            <th>PRICE</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="adminProductList">
+          <!-- Products will be injected here by JS -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- ADD PRODUCT MODAL -->
+<div id="addModal" class="modal">
+  <div class="modalBox">
+    <button class="close" onclick="closeModal('addModal')">×</button>
+    <p class="eyebrow">NEW INVENTORY</p>
+    <h2>ADD PRODUCT</h2>
+    <input type="text" id="prodName" placeholder="Product Name">
+    
+    <select id="prodType">
+      <!-- Options injected by JS -->
+    </select>
+    
+    <input type="number" id="prodPrice" placeholder="Price (e.g. 7.99)">
+    <input type="text" id="prodImage" placeholder="Image Filename (e.g. images/pfp3.jpg)">
+    <textarea id="prodDesc" placeholder="Description..."></textarea>
+    <input type="text" id="prodCompat" placeholder="Compatibility (e.g. MP4 / JPG)">
+    
+    <!-- NEW: DELIVERABLES (What they receive) -->
+    <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
+      <label style="display:block; font-size:9px; color:var(--red); margin-bottom:10px; letter-spacing:2px;">WHAT DO THEY RECEIVE? (e.g. Preset, Song)</label>
+      <div id="addDeliverablesList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
+        <!-- Added deliverables will appear here -->
+      </div>
+      <button type="button" onclick="addDeliverableInput('addDeliverablesList')" style="background:#111; border:1px dashed #333; color:#aaa; width:100%; padding:8px; border-radius:4px; cursor:pointer; font-size:9px;">+ ADD DELIVERABLE BUTTON</button>
+    </div>
+
+    <!-- NEW: SECURE DOWNLOAD LINK (Hidden from public) -->
+    <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
+      <label style="display:block; font-size:9px; color:#00e5ff; margin-bottom:10px; letter-spacing:2px;">SECURE DOWNLOAD LINK (Only revealed after payment)</label>
+      <input type="text" id="prodLink" placeholder="e.g. https://drive.google.com/your-file-link">
+    </div>
+
+    <button class="primary full" onclick="addProduct()">SAVE TO DATABASE →</button>
+  </div>
+</div>
+
+<!-- EDIT PRODUCT MODAL -->
+<div id="editModal" class="modal">
+  <div class="modalBox">
+    <button class="close" onclick="closeModal('editModal')">×</button>
+    <p class="eyebrow">UPDATE INVENTORY</p>
+    <h2>EDIT PRODUCT</h2>
+    <input type="hidden" id="editProdId">
+    <input type="text" id="editProdName" placeholder="Product Name">
+    
+    <select id="editProdType">
+      <!-- Options injected by JS -->
+    </select>
+    
+    <input type="number" id="editProdPrice" placeholder="Price (e.g. 7.99)">
+    <input type="text" id="editProdImage" placeholder="Image Filename">
+    <textarea id="editProdDesc" placeholder="Description..."></textarea>
+    <input type="text" id="editProdCompat" placeholder="Compatibility">
+    
+    <!-- NEW: DELIVERABLES (EDIT) -->
+    <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
+      <label style="display:block; font-size:9px; color:var(--red); margin-bottom:10px; letter-spacing:2px;">WHAT DO THEY RECEIVE?</label>
+      <div id="editDeliverablesList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
+        <!-- Added deliverables will appear here -->
+      </div>
+      <button type="button" onclick="addDeliverableInput('editDeliverablesList')" style="background:#111; border:1px dashed #333; color:#aaa; width:100%; padding:8px; border-radius:4px; cursor:pointer; font-size:9px;">+ ADD DELIVERABLE BUTTON</button>
+    </div>
+
+    <!-- NEW: SECURE DOWNLOAD LINK (EDIT) -->
+    <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
+      <label style="display:block; font-size:9px; color:#00e5ff; margin-bottom:10px; letter-spacing:2px;">SECURE DOWNLOAD LINK</label>
+      <input type="text" id="editProdLink" placeholder="e.g. https://drive.google.com/your-file-link">
+    </div>
+
+    <button class="primary full" onclick="saveEditedProduct()">SAVE CHANGES →</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="admin.js"></script>
+</body>
+</html>
