@@ -104,16 +104,13 @@
     <textarea id="prodDesc" placeholder="Description..."></textarea>
     <input type="text" id="prodCompat" placeholder="Compatibility (e.g. MP4 / JPG)">
     
-    <!-- NEW: DELIVERABLES (What they receive) -->
     <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
       <label style="display:block; font-size:9px; color:var(--red); margin-bottom:10px; letter-spacing:2px;">WHAT DO THEY RECEIVE? (e.g. Preset, Song)</label>
       <div id="addDeliverablesList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
-        <!-- Added deliverables will appear here -->
       </div>
       <button type="button" onclick="addDeliverableInput('addDeliverablesList')" style="background:#111; border:1px dashed #333; color:#aaa; width:100%; padding:8px; border-radius:4px; cursor:pointer; font-size:9px;">+ ADD DELIVERABLE BUTTON</button>
     </div>
 
-    <!-- NEW: SECURE DOWNLOAD LINK (Hidden from public) -->
     <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
       <label style="display:block; font-size:9px; color:#00e5ff; margin-bottom:10px; letter-spacing:2px;">SECURE DOWNLOAD LINK (Only revealed after payment)</label>
       <input type="text" id="prodLink" placeholder="e.g. https://drive.google.com/your-file-link">
@@ -141,16 +138,13 @@
     <textarea id="editProdDesc" placeholder="Description..."></textarea>
     <input type="text" id="editProdCompat" placeholder="Compatibility">
     
-    <!-- NEW: DELIVERABLES (EDIT) -->
     <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
       <label style="display:block; font-size:9px; color:var(--red); margin-bottom:10px; letter-spacing:2px;">WHAT DO THEY RECEIVE?</label>
       <div id="editDeliverablesList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
-        <!-- Added deliverables will appear here -->
       </div>
       <button type="button" onclick="addDeliverableInput('editDeliverablesList')" style="background:#111; border:1px dashed #333; color:#aaa; width:100%; padding:8px; border-radius:4px; cursor:pointer; font-size:9px;">+ ADD DELIVERABLE BUTTON</button>
     </div>
 
-    <!-- NEW: SECURE DOWNLOAD LINK (EDIT) -->
     <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
       <label style="display:block; font-size:9px; color:#00e5ff; margin-bottom:10px; letter-spacing:2px;">SECURE DOWNLOAD LINK</label>
       <input type="text" id="editProdLink" placeholder="e.g. https://drive.google.com/your-file-link">
@@ -161,6 +155,22 @@
 </div>
 
 <div id="toast"></div>
-<script src="admin.js"></script>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyCuXEcKm6Ezek77gLfVVfd90lDJrtiX9kM",
+    authDomain: "avex-store-max.firebaseapp.com",
+    projectId: "avex-store-max",
+    storageBucket: "avex-store-max.firebasestorage.app",
+    messagingSenderId: "1001431984392",
+    appId: "1:1001431984392:web:bcedc0915936d47877a4bd"
+  };
+  window.firebaseApp = initializeApp(firebaseConfig);
+</script>
+
+<!-- MAIN SCRIPT -->
+<script type="module" src="admin.js"></script>
 </body>
 </html>
