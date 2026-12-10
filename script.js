@@ -1,5 +1,4 @@
 // ===== CONFIGURATION =====
-// PASTE YOUR TELEGRAM BOT TOKEN, CHAT ID AND IMGBB API KEY HERE
 const TELEGRAM_BOT_TOKEN = "9026521235:AAFKbeOdzpJPWDTUi5SVkvW8sIwY-WqwV2s"; 
 const TELEGRAM_CHAT_ID = "9134985584";
 const IMGBB_API_KEY = "ac51019ce6f2b8b4c139c619a0699b96"; 
@@ -24,6 +23,7 @@ const label=t=>{ const cat = categories.find(c => c.id === t); return cat ? cat.
 const money=n=>"$"+n.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
+// Fetch from Firebase
 async function loadData() {
   try {
     const catSnap = await getDocs(collection(db, "categories"));
@@ -32,12 +32,8 @@ async function loadData() {
 
     const prodSnap = await getDocs(collection(db, "products"));
     products = prodSnap.docs.map(doc => doc.data());
-    // Sort by ID (latest first or oldest first depending on your preference)
-    products.sort((a, b) => {
-      const numA = parseInt(a.id.replace(/\D/g,'')) || 0;
-      const numB = parseInt(b.id.replace(/\D/g,'')) || 0;
-      return numA - numB;
-    });
+    // Sort by timestamp ID
+    products.sort((a, b) => parseInt(a.id) - parseInt(b.id));
   } catch(e) {
     console.error("Firebase Error:", e);
   }
@@ -392,13 +388,18 @@ if (window.matchMedia("(pointer: fine)").matches) {
 document.querySelectorAll(".modal").forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove("show")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show"))});
 
+// ===== IMPORTANT FIX: Force Intro to hide even if Firebase is slow =====
+setTimeout(() => $("intro").classList.add("hide"), 2300);
+
 window.addEventListener('load', async () => {
-  await loadData();
-  renderCategories();
-  renderProducts();
-  renderReviews();
-  if(categories.length > 0) { setHeroBest(categories[0].id); }
-  
+  // Run data fetch in the background
+  loadData().then(() => {
+    renderCategories();
+    renderProducts();
+    renderReviews();
+    if(categories.length > 0) { setHeroBest(categories[0].id); }
+  });
+
   const scrambleElements = document.querySelectorAll('.scramble-text');
   const scramblers = [];
   scrambleElements.forEach(el => {
@@ -419,5 +420,4 @@ window.addEventListener('load', async () => {
     });
   }, { threshold: 0.2 });
   document.querySelectorAll(".reveal, .scramble-text").forEach(x => obs.observe(x));
-  setTimeout(() => $("intro").classList.add("hide"), 2300);
 });
