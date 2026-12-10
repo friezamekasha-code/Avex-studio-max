@@ -2,9 +2,18 @@
 const ADMIN_EMAIL = "avexedit111@gmail.com"; 
 const ADMIN_PASSWORD = "Quant27@stro19"; 
 
+// Import Firebase
+import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+const app = window.firebaseApp;
+const db = getFirestore(app);
+
 const $ = id => document.getElementById(id);
 const loginScreen = $("loginScreen");
 const dashboard = $("dashboard");
+
+let globalProducts = [];
+let globalCategories = [];
 
 // ===== AUTHENTICATION =====
 function loginAdmin() {
@@ -23,11 +32,13 @@ function loginAdmin() {
     toast("ACCESS DENIED.");
   }
 }
+window.loginAdmin = loginAdmin;
 
 function logoutAdmin() {
   try { sessionStorage.removeItem("avexAdminAuth"); } catch(e) { window.isAdminAuth = false; }
   location.reload();
 }
+window.logoutAdmin = logoutAdmin;
 
 try {
   if (sessionStorage.getItem("avexAdminAuth") === "true" || window.isAdminAuth === true) {
@@ -37,41 +48,37 @@ try {
   }
 } catch(e) {}
 
-// ===== DATA STORAGE =====
-function getCategories() {
-  let cats = null;
-  try { cats = JSON.parse(localStorage.getItem("avexCategories")); } catch(e) {}
-  if (!cats) {
-    cats = [
-      {id: "pfp", name: "PFP"},
-      {id: "edit", name: "EDIT"},
-      {id: "song", name: "SONG"},
-      {id: "introoutro", name: "INTRO/OUTRO"},
-      {id: "twixtor", name: "TWIXTOR"},
-      {id: "ccpack", name: "CC PACK"}
-    ];
-    try { localStorage.setItem("avexCategories", JSON.stringify(cats)); } catch(e) {}
-  }
-  return cats;
-}
+// ===== FIREBASE DATA FETCHING =====
+async function fetchData() {
+  try {
+    // Fetch Categories
+    const catSnapshot = await getDocs(collection(db, "categories"));
+    globalCategories = catSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    
+    // If empty, use defaults
+    if (globalCategories.length === 0) {
+      globalCategories = [
+        {id: "pfp", name: "PFP"}, {id: "edit", name: "EDIT"}, {id: "song", name: "SONG"},
+        {id: "introoutro", name: "INTRO/OUTRO"}, {id: "twixtor", name: "TWIXTOR"}, {id: "ccpack", name: "CC PACK"}
+      ];
+      for (let cat of globalCategories) { await setDoc(doc(db, "categories", cat.id), cat); }
+    }
 
-function getProducts() {
-  let products = null;
-  try { products = JSON.parse(localStorage.getItem("avexProducts")); } catch(e) {}
-  if (!products) {
-    products = [
-      {id:1, name:"Shadow PFP Pack #01", type:"pfp", price:7.99, deliverable: ["Image (JPG/PNG)"], link:"#", featured: true},
-      {id:2, name:"Neon PFP #02", type:"pfp", price:3, deliverable: ["Image (JPG/PNG)"], link:"#", featured: false},
-      {id:3, name:"AVEX Edit Preset #01", type:"edit", price:5, deliverable: ["Preset File (.xmp)"], link:"#", featured: true},
-      {id:4, name:"Midnight Drive", type:"song", price:2, deliverable: ["Audio File (.mp3)"], link:"#", featured: true},
-      {id:5, name:"Cinematic Intro/Outro", type:"introoutro", price:8, deliverable: ["Video File (.mp4)"], link:"#", featured: true},
-      {id:6, name:"Dark Impact Twixtor", type:"twixtor", price:3, deliverable: ["Video Clip (.mp4)"], link:"#", featured: true},
-      {id:7, name:"Velocity CC Pack", type:"ccpack", price:6, deliverable: ["Color Correction Pack"], link:"#", featured: true},
-      {id:8, name:"Night Motion CC Pack", type:"ccpack", price:9, deliverable: ["Color Correction Pack"], link:"#", featured: false}
-    ];
-    try { localStorage.setItem("avexProducts", JSON.stringify(products)); } catch(e) {}
+    // Fetch Products
+    const prodSnapshot = await getDocs(collection(db, "products"));
+    globalProducts = prodSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    
+    // Sort by ID
+    globalProducts.sort((a, b) => {
+      const numA = parseInt(a.id.replace(/\D/g,'')) || 0;
+      const numB = parseInt(b.id.replace(/\D/g,'')) || 0;
+      return numA - numB;
+    });
+
+  } catch (e) {
+    console.error("Firebase error:", e);
+    toast("Error connecting to database.");
   }
-  return products;
 }
 
 // ===== DELIVERABLES HELPERS =====
@@ -85,6 +92,7 @@ function addDeliverableInput(containerId, value = "") {
   `;
   container.appendChild(div);
 }
+window.addDeliverableInput = addDeliverableInput;
 
 function getDeliverables(containerId) {
   const container = $(containerId);
@@ -97,120 +105,115 @@ function getDeliverables(containerId) {
 }
 
 // ===== DASHBOARD LOGIC =====
-function loadDashboard() {
+async function loadDashboard() {
+  await fetchData();
   renderCategories();
   renderAdminProducts();
-  $("statProducts").innerText = getProducts().length;
-  $("statCategories").innerText = getCategories().length;
+  $("statProducts").innerText = globalProducts.length;
+  $("statCategories").innerText = globalCategories.length;
 }
 
 // --- CATEGORIES ---
 function renderCategories() {
-  const cats = getCategories();
   const container = $("categoryList");
-  
-  container.innerHTML = cats.map(c => `
+  container.innerHTML = globalCategories.map(c => `
     <div class="cat-chip">
       ${c.name.toUpperCase()}
       <button onclick="deleteCategory('${c.id}')" title="Delete Category">×</button>
     </div>
   `).join("");
 
-  $("prodType").innerHTML = cats.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
-  $("editProdType").innerHTML = cats.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
+  $("prodType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
+  $("editProdType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
 }
 
-function addCategory() {
+async function addCategory() {
   const input = $("newCatInput");
   const name = input.value.trim();
   if (!name) return toast("Enter a category name.");
 
   const id = name.toLowerCase().replace(/\s+/g, '');
-  const cats = getCategories();
-  
-  if (cats.find(c => c.id === id)) return toast("Category already exists!");
+  if (globalCategories.find(c => c.id === id)) return toast("Category already exists!");
 
-  cats.push({ id: id, name: name });
-  try { localStorage.setItem("avexCategories", JSON.stringify(cats)); } catch(e) {}
-  
-  input.value = "";
-  loadDashboard();
-  toast("CATEGORY ADDED.");
+  try {
+    await setDoc(doc(db, "categories", id), { id: id, name: name });
+    input.value = "";
+    loadDashboard();
+    toast("CATEGORY ADDED TO CLOUD.");
+  } catch(e) {
+    toast("Error saving category.");
+  }
 }
+window.addCategory = addCategory;
 
-function deleteCategory(id) {
-  if (getCategories().length <= 1) return toast("You must have at least 1 category.");
-  
-  const productsToDelete = getProducts().filter(p => p.type === id).length;
+async function deleteCategory(id) {
+  if (globalCategories.length <= 1) return toast("You must have at least 1 category.");
+  const productsToDelete = globalProducts.filter(p => p.type === id).length;
   const confirmMsg = productsToDelete > 0 
-    ? `Warning: Deleting this category will also permanently delete ${productsToDelete} product(s) inside it. Continue?`
+    ? `Warning: Deleting this category will also permanently delete ${productsToDelete} product(s) from the cloud. Continue?`
     : "Delete this category?";
-
   if (!confirm(confirmMsg)) return;
 
-  let cats = getCategories();
-  cats = cats.filter(c => c.id !== id);
-  try { localStorage.setItem("avexCategories", JSON.stringify(cats)); } catch(e) {}
-
-  let products = getProducts();
-  products = products.filter(p => p.type !== id);
-  try { localStorage.setItem("avexProducts", JSON.stringify(products)); } catch(e) {}
-  
-  loadDashboard();
-  toast("CATEGORY AND ASSOCIATED PRODUCTS DELETED.");
+  try {
+    // Delete Category
+    await deleteDoc(doc(db, "categories", id));
+    // Delete Associated Products
+    for (let p of globalProducts.filter(p => p.type === id)) {
+      await deleteDoc(doc(db, "products", p.id.toString()));
+    }
+    loadDashboard();
+    toast("CATEGORY AND PRODUCTS DELETED FROM CLOUD.");
+  } catch(e) {
+    toast("Error deleting.");
+  }
 }
+window.deleteCategory = deleteCategory;
 
 // --- PRODUCTS ---
 function renderAdminProducts() {
-  const products = getProducts();
-  const cats = getCategories();
   const tbody = $("adminProductList");
-  
-  tbody.innerHTML = products.map(p => {
-    const cat = cats.find(c => c.id === p.type) || {name: p.type};
-    
-    // If this product is featured, style the star button differently
+  tbody.innerHTML = globalProducts.map(p => {
+    const cat = globalCategories.find(c => c.id === p.type) || {name: p.type};
     const starBtn = p.featured 
       ? `<button class="btn-feature active" onclick="toggleFeature(${p.id})">★ FEATURED</button>`
       : `<button class="btn-feature" onclick="toggleFeature(${p.id})">☆ FEATURE</button>`;
     
     return `
       <tr>
-        <td>#0${p.id}</td>
+        <td>#${p.id}</td>
         <td style="font-weight:bold;">${p.name}</td>
         <td><span style="color:var(--red); font-size:8px; border:1px solid var(--red); padding:3px 6px; border-radius:10px;">${cat.name.toUpperCase()}</span></td>
         <td>$${parseFloat(p.price).toFixed(2)}</td>
         <td>
           ${starBtn}
-          <button class="btn-edit" onclick="openEditModal(${p.id})">EDIT</button>
-          <button class="btn-delete" onclick="deleteProduct(${p.id})">DELETE</button>
+          <button class="btn-edit" onclick="openEditModal('${p.id}')">EDIT</button>
+          <button class="btn-delete" onclick="deleteProduct('${p.id}')">DELETE</button>
         </td>
       </tr>
     `;
   }).join("");
 }
 
-function toggleFeature(id) {
-  let products = getProducts();
-  const p = products.find(x => x.id === id);
+async function toggleFeature(id) {
+  let p = globalProducts.find(x => x.id === id);
   if (!p) return;
+  const newFeatureStatus = !p.featured;
 
-  // If it's already featured, just unfeature it
-  if (p.featured) {
-    p.featured = false;
-  } else {
-    // Unfeature all other products in this category
-    products.forEach(prod => {
-      if (prod.type === p.type) prod.featured = false;
-    });
-    // Feature this one
-    p.featured = true;
+  try {
+    // Unfeature others in category
+    if (newFeatureStatus) {
+      for (let prod of globalProducts.filter(x => x.type === p.type)) {
+        await setDoc(doc(db, "products", prod.id.toString()), { ...prod, featured: false });
+      }
+    }
+    await setDoc(doc(db, "products", p.id.toString()), { ...p, featured: newFeatureStatus });
+    loadDashboard();
+    toast(newFeatureStatus ? "PRODUCT FEATURED." : "PRODUCT UNFEATURED.");
+  } catch(e) {
+    toast("Error updating.");
   }
-
-  try { localStorage.setItem("avexProducts", JSON.stringify(products)); } catch(e) {}
-  loadDashboard();
-  toast(p.featured ? "PRODUCT FEATURED." : "PRODUCT UNFEATURED.");
 }
+window.toggleFeature = toggleFeature;
 
 function openAddModal() {
   $("addDeliverablesList").innerHTML = "";
@@ -218,12 +221,14 @@ function openAddModal() {
   $("prodLink").value = "";
   $("addModal").classList.add("show");
 }
+window.openAddModal = openAddModal;
 
 function closeModal(id) {
   $(id).classList.remove("show");
 }
+window.closeModal = closeModal;
 
-function addProduct() {
+async function addProduct() {
   const name = $("prodName").value.trim();
   const type = $("prodType").value;
   const price = parseFloat($("prodPrice").value);
@@ -235,37 +240,39 @@ function addProduct() {
 
   if (!name || !price) return toast("Name and Price are required.");
 
-  const products = getProducts();
-  const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-  
-  // If this is the first product in this category, feature it by default
-  const isFirstInCategory = !products.find(p => p.type === type);
+  const newId = Date.now().toString(); // Unique ID based on timestamp
+  const isFirstInCategory = !globalProducts.find(p => p.type === type);
   
   const newProduct = { id: newId, name, type, price, image, desc, compat, deliverable, link, featured: isFirstInCategory };
-  products.push(newProduct);
-  try { localStorage.setItem("avexProducts", JSON.stringify(products)); } catch(e) {}
   
-  closeModal("addModal");
-  $("prodName").value = ""; $("prodPrice").value = ""; $("prodImage").value = "";
-  $("prodDesc").value = ""; $("prodCompat").value = ""; $("prodLink").value = "";
-
-  loadDashboard();
-  toast("PRODUCT ADDED.");
+  try {
+    await setDoc(doc(db, "products", newId), newProduct);
+    closeModal("addModal");
+    $("prodName").value = ""; $("prodPrice").value = ""; $("prodImage").value = "";
+    $("prodDesc").value = ""; $("prodCompat").value = ""; $("prodLink").value = "";
+    loadDashboard();
+    toast("PRODUCT SAVED TO CLOUD.");
+  } catch(e) {
+    toast("Error saving product.");
+  }
 }
+window.addProduct = addProduct;
 
-function deleteProduct(id) {
-  if (!confirm("Are you sure you want to delete this product?")) return;
-  let products = getProducts();
-  products = products.filter(p => p.id !== id);
-  try { localStorage.setItem("avexProducts", JSON.stringify(products)); } catch(e) {}
-  loadDashboard();
-  toast("PRODUCT DELETED.");
+async function deleteProduct(id) {
+  if (!confirm("Are you sure you want to delete this product from the cloud?")) return;
+  try {
+    await deleteDoc(doc(db, "products", id.toString()));
+    loadDashboard();
+    toast("PRODUCT DELETED FROM CLOUD.");
+  } catch(e) {
+    toast("Error deleting product.");
+  }
 }
+window.deleteProduct = deleteProduct;
 
 // --- EDITING LOGIC ---
 function openEditModal(id) {
-  const products = getProducts();
-  const p = products.find(x => x.id === id);
+  const p = globalProducts.find(x => x.id === id);
   if (!p) return;
 
   $("editProdId").value = p.id;
@@ -283,12 +290,12 @@ function openEditModal(id) {
   } else {
     addDeliverableInput("editDeliverablesList");
   }
-
   $("editModal").classList.add("show");
 }
+window.openEditModal = openEditModal;
 
-function saveEditedProduct() {
-  const id = parseInt($("editProdId").value);
+async function saveEditedProduct() {
+  const id = $("editProdId").value;
   const name = $("editProdName").value.trim();
   const type = $("editProdType").value;
   const price = parseFloat($("editProdPrice").value);
@@ -300,20 +307,19 @@ function saveEditedProduct() {
 
   if (!name || !price) return toast("Name and Price are required.");
 
-  let products = getProducts();
-  const index = products.findIndex(p => p.id === id);
+  const existing = globalProducts.find(p => p.id === id);
+  const wasFeatured = existing ? existing.featured : false;
   
-  if (index !== -1) {
-    // Keep the featured status intact when editing
-    const wasFeatured = products[index].featured;
-    products[index] = { id, name, type, price, image, desc, compat, deliverable, link, featured: wasFeatured };
-    try { localStorage.setItem("avexProducts", JSON.stringify(products)); } catch(e) {}
-    
+  try {
+    await setDoc(doc(db, "products", id), { id, name, type, price, image, desc, compat, deliverable, link, featured: wasFeatured });
     closeModal("editModal");
     loadDashboard();
-    toast("PRODUCT UPDATED.");
+    toast("PRODUCT UPDATED IN CLOUD.");
+  } catch(e) {
+    toast("Error updating product.");
   }
 }
+window.saveEditedProduct = saveEditedProduct;
 
 // ===== TOAST =====
 function toast(s) {
