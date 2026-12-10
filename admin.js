@@ -1,9 +1,7 @@
-// ===== CONFIGURATION =====
 const ADMIN_EMAIL = "avexedit111@gmail.com"; 
-const ADMIN_PASSWORD = "Quant27@stro19"; 
+const ADMIN_PASSWORD = "Quant25@stro13"; 
 
-// Import Firebase
-import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 const app = window.firebaseApp;
 const db = getFirestore(app);
@@ -15,7 +13,6 @@ const dashboard = $("dashboard");
 let globalProducts = [];
 let globalCategories = [];
 
-// ===== AUTHENTICATION =====
 function loginAdmin() {
   const email = $("adminEmail").value.trim();
   const pass = $("adminPass").value.trim();
@@ -48,14 +45,10 @@ try {
   }
 } catch(e) {}
 
-// ===== FIREBASE DATA FETCHING =====
 async function fetchData() {
   try {
-    // Fetch Categories
     const catSnapshot = await getDocs(collection(db, "categories"));
     globalCategories = catSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    
-    // If empty, use defaults
     if (globalCategories.length === 0) {
       globalCategories = [
         {id: "pfp", name: "PFP"}, {id: "edit", name: "EDIT"}, {id: "song", name: "SONG"},
@@ -63,33 +56,20 @@ async function fetchData() {
       ];
       for (let cat of globalCategories) { await setDoc(doc(db, "categories", cat.id), cat); }
     }
-
-    // Fetch Products
     const prodSnapshot = await getDocs(collection(db, "products"));
     globalProducts = prodSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    
-    // Sort by ID
-    globalProducts.sort((a, b) => {
-      const numA = parseInt(a.id.replace(/\D/g,'')) || 0;
-      const numB = parseInt(b.id.replace(/\D/g,'')) || 0;
-      return numA - numB;
-    });
-
+    globalProducts.sort((a, b) => parseInt(a.id) - parseInt(b.id));
   } catch (e) {
     console.error("Firebase error:", e);
     toast("Error connecting to database.");
   }
 }
 
-// ===== DELIVERABLES HELPERS =====
 function addDeliverableInput(containerId, value = "") {
   const container = $(containerId);
   const div = document.createElement("div");
   div.className = "deliverable-input-group";
-  div.innerHTML = `
-    <input type="text" placeholder="e.g. Preset File (.xmp)" value="${value}">
-    <button type="button" onclick="this.parentElement.remove()">×</button>
-  `;
+  div.innerHTML = `<input type="text" placeholder="e.g. Preset File (.xmp)" value="${value}"><button type="button" onclick="this.parentElement.remove()">×</button>`;
   container.appendChild(div);
 }
 window.addDeliverableInput = addDeliverableInput;
@@ -98,13 +78,10 @@ function getDeliverables(containerId) {
   const container = $(containerId);
   const inputs = container.querySelectorAll("input");
   const list = [];
-  inputs.forEach(input => {
-    if (input.value.trim() !== "") list.push(input.value.trim());
-  });
+  inputs.forEach(input => { if (input.value.trim() !== "") list.push(input.value.trim()); });
   return list;
 }
 
-// ===== DASHBOARD LOGIC =====
 async function loadDashboard() {
   await fetchData();
   renderCategories();
@@ -113,16 +90,9 @@ async function loadDashboard() {
   $("statCategories").innerText = globalCategories.length;
 }
 
-// --- CATEGORIES ---
 function renderCategories() {
   const container = $("categoryList");
-  container.innerHTML = globalCategories.map(c => `
-    <div class="cat-chip">
-      ${c.name.toUpperCase()}
-      <button onclick="deleteCategory('${c.id}')" title="Delete Category">×</button>
-    </div>
-  `).join("");
-
+  container.innerHTML = globalCategories.map(c => `<div class="cat-chip">${c.name.toUpperCase()}<button onclick="deleteCategory('${c.id}')" title="Delete Category">×</button></div>`).join("");
   $("prodType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
   $("editProdType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
 }
@@ -131,64 +101,45 @@ async function addCategory() {
   const input = $("newCatInput");
   const name = input.value.trim();
   if (!name) return toast("Enter a category name.");
-
   const id = name.toLowerCase().replace(/\s+/g, '');
   if (globalCategories.find(c => c.id === id)) return toast("Category already exists!");
-
   try {
     await setDoc(doc(db, "categories", id), { id: id, name: name });
     input.value = "";
     loadDashboard();
     toast("CATEGORY ADDED TO CLOUD.");
-  } catch(e) {
-    toast("Error saving category.");
-  }
+  } catch(e) { toast("Error saving category."); }
 }
 window.addCategory = addCategory;
 
 async function deleteCategory(id) {
   if (globalCategories.length <= 1) return toast("You must have at least 1 category.");
   const productsToDelete = globalProducts.filter(p => p.type === id).length;
-  const confirmMsg = productsToDelete > 0 
-    ? `Warning: Deleting this category will also permanently delete ${productsToDelete} product(s) from the cloud. Continue?`
-    : "Delete this category?";
+  const confirmMsg = productsToDelete > 0 ? `Warning: Deleting this category will also permanently delete ${productsToDelete} product(s) from the cloud. Continue?` : "Delete this category?";
   if (!confirm(confirmMsg)) return;
-
   try {
-    // Delete Category
     await deleteDoc(doc(db, "categories", id));
-    // Delete Associated Products
     for (let p of globalProducts.filter(p => p.type === id)) {
       await deleteDoc(doc(db, "products", p.id.toString()));
     }
     loadDashboard();
     toast("CATEGORY AND PRODUCTS DELETED FROM CLOUD.");
-  } catch(e) {
-    toast("Error deleting.");
-  }
+  } catch(e) { toast("Error deleting."); }
 }
 window.deleteCategory = deleteCategory;
 
-// --- PRODUCTS ---
 function renderAdminProducts() {
   const tbody = $("adminProductList");
   tbody.innerHTML = globalProducts.map(p => {
     const cat = globalCategories.find(c => c.id === p.type) || {name: p.type};
-    const starBtn = p.featured 
-      ? `<button class="btn-feature active" onclick="toggleFeature(${p.id})">★ FEATURED</button>`
-      : `<button class="btn-feature" onclick="toggleFeature(${p.id})">☆ FEATURE</button>`;
-    
+    const starBtn = p.featured ? `<button class="btn-feature active" onclick="toggleFeature('${p.id}')">★ FEATURED</button>` : `<button class="btn-feature" onclick="toggleFeature('${p.id}')">☆ FEATURE</button>`;
     return `
       <tr>
         <td>#${p.id}</td>
         <td style="font-weight:bold;">${p.name}</td>
         <td><span style="color:var(--red); font-size:8px; border:1px solid var(--red); padding:3px 6px; border-radius:10px;">${cat.name.toUpperCase()}</span></td>
         <td>$${parseFloat(p.price).toFixed(2)}</td>
-        <td>
-          ${starBtn}
-          <button class="btn-edit" onclick="openEditModal('${p.id}')">EDIT</button>
-          <button class="btn-delete" onclick="deleteProduct('${p.id}')">DELETE</button>
-        </td>
+        <td>${starBtn}<button class="btn-edit" onclick="openEditModal('${p.id}')">EDIT</button><button class="btn-delete" onclick="deleteProduct('${p.id}')">DELETE</button></td>
       </tr>
     `;
   }).join("");
@@ -198,9 +149,7 @@ async function toggleFeature(id) {
   let p = globalProducts.find(x => x.id === id);
   if (!p) return;
   const newFeatureStatus = !p.featured;
-
   try {
-    // Unfeature others in category
     if (newFeatureStatus) {
       for (let prod of globalProducts.filter(x => x.type === p.type)) {
         await setDoc(doc(db, "products", prod.id.toString()), { ...prod, featured: false });
@@ -209,9 +158,7 @@ async function toggleFeature(id) {
     await setDoc(doc(db, "products", p.id.toString()), { ...p, featured: newFeatureStatus });
     loadDashboard();
     toast(newFeatureStatus ? "PRODUCT FEATURED." : "PRODUCT UNFEATURED.");
-  } catch(e) {
-    toast("Error updating.");
-  }
+  } catch(e) { toast("Error updating."); }
 }
 window.toggleFeature = toggleFeature;
 
@@ -223,9 +170,7 @@ function openAddModal() {
 }
 window.openAddModal = openAddModal;
 
-function closeModal(id) {
-  $(id).classList.remove("show");
-}
+function closeModal(id) { $(id).classList.remove("show"); }
 window.closeModal = closeModal;
 
 async function addProduct() {
@@ -237,24 +182,17 @@ async function addProduct() {
   const compat = $("prodCompat").value.trim();
   const deliverable = getDeliverables("addDeliverablesList");
   const link = $("prodLink").value.trim();
-
   if (!name || !price) return toast("Name and Price are required.");
-
-  const newId = Date.now().toString(); // Unique ID based on timestamp
+  const newId = Date.now().toString(); 
   const isFirstInCategory = !globalProducts.find(p => p.type === type);
-  
   const newProduct = { id: newId, name, type, price, image, desc, compat, deliverable, link, featured: isFirstInCategory };
-  
   try {
     await setDoc(doc(db, "products", newId), newProduct);
     closeModal("addModal");
-    $("prodName").value = ""; $("prodPrice").value = ""; $("prodImage").value = "";
-    $("prodDesc").value = ""; $("prodCompat").value = ""; $("prodLink").value = "";
+    $("prodName").value = ""; $("prodPrice").value = ""; $("prodImage").value = ""; $("prodDesc").value = ""; $("prodCompat").value = ""; $("prodLink").value = "";
     loadDashboard();
     toast("PRODUCT SAVED TO CLOUD.");
-  } catch(e) {
-    toast("Error saving product.");
-  }
+  } catch(e) { toast("Error saving product."); }
 }
 window.addProduct = addProduct;
 
@@ -264,17 +202,13 @@ async function deleteProduct(id) {
     await deleteDoc(doc(db, "products", id.toString()));
     loadDashboard();
     toast("PRODUCT DELETED FROM CLOUD.");
-  } catch(e) {
-    toast("Error deleting product.");
-  }
+  } catch(e) { toast("Error deleting product."); }
 }
 window.deleteProduct = deleteProduct;
 
-// --- EDITING LOGIC ---
 function openEditModal(id) {
   const p = globalProducts.find(x => x.id === id);
   if (!p) return;
-
   $("editProdId").value = p.id;
   $("editProdName").value = p.name;
   $("editProdType").value = p.type;
@@ -283,13 +217,9 @@ function openEditModal(id) {
   $("editProdDesc").value = p.desc || "";
   $("editProdCompat").value = p.compat || "";
   $("editProdLink").value = p.link || "";
-
   $("editDeliverablesList").innerHTML = "";
-  if (p.deliverable && p.deliverable.length > 0) {
-    p.deliverable.forEach(d => addDeliverableInput("editDeliverablesList", d));
-  } else {
-    addDeliverableInput("editDeliverablesList");
-  }
+  if (p.deliverable && p.deliverable.length > 0) { p.deliverable.forEach(d => addDeliverableInput("editDeliverablesList", d)); } 
+  else { addDeliverableInput("editDeliverablesList"); }
   $("editModal").classList.add("show");
 }
 window.openEditModal = openEditModal;
@@ -304,24 +234,18 @@ async function saveEditedProduct() {
   const compat = $("editProdCompat").value.trim();
   const deliverable = getDeliverables("editDeliverablesList");
   const link = $("editProdLink").value.trim();
-
   if (!name || !price) return toast("Name and Price are required.");
-
   const existing = globalProducts.find(p => p.id === id);
   const wasFeatured = existing ? existing.featured : false;
-  
   try {
     await setDoc(doc(db, "products", id), { id, name, type, price, image, desc, compat, deliverable, link, featured: wasFeatured });
     closeModal("editModal");
     loadDashboard();
     toast("PRODUCT UPDATED IN CLOUD.");
-  } catch(e) {
-    toast("Error updating product.");
-  }
+  } catch(e) { toast("Error updating product."); }
 }
 window.saveEditedProduct = saveEditedProduct;
 
-// ===== TOAST =====
 function toast(s) {
   const t = $("toast");
   t.textContent = s;
