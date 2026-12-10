@@ -21,11 +21,8 @@
 <div class="stars" id="stars"></div>
 <div class="flash" id="flash"></div>
 
-<!-- INTERACTIVE 3D SPACE CANVAS -->
 <canvas id="spaceCanvas" class="space-bg"></canvas>
-
 <div class="scroll-progress" id="scrollProgress"></div>
-
 <div class="cursor-dot" id="cursorDot"></div>
 <div class="cursor-outline" id="cursorOutline"></div>
 
@@ -52,12 +49,8 @@
     
     <div class="hero-best reveal">
       <p class="eyebrow">BEST OF THE MONTH</p>
-      <div class="hero-best-cats" id="heroBestCats">
-        <!-- Injected dynamically -->
-      </div>
-      <div class="hero-best-showcase" id="heroBestShowcase">
-        <!-- Injected dynamically -->
-      </div>
+      <div class="hero-best-cats" id="heroBestCats"></div>
+      <div class="hero-best-showcase" id="heroBestShowcase"></div>
     </div>
   </div>
   
@@ -74,10 +67,7 @@
     <div><p class="eyebrow">AVEX MARKET</p><h2 class="scramble-text" data-text="CHOOSE YOUR DROP.">CHOOSE YOUR DROP.</h2></div>
     <input id="search" placeholder="Search products..." oninput="renderProducts()">
   </div>
-  
-  <div class="cats reveal">
-    <!-- Injected dynamically -->
-  </div>
+  <div class="cats reveal"></div>
   <div id="products" class="products"></div>
 </section>
 
@@ -150,30 +140,37 @@
     <button class="close" onclick="closeModal('customModal')">×</button>
     <p class="eyebrow">CUSTOM CREATION</p>
     <h2 style="margin-bottom: 20px;">MAKE IT <span>YOURS.</span></h2>
-    
-    <select id="customType">
-      <!-- Injected dynamically -->
-    </select>
-    
+    <select id="customType"></select>
     <textarea id="customDesc" placeholder="Describe exactly what you want..."></textarea>
-
     <div class="media-upload-box" onclick="document.getElementById('customMedia').click()">
       <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" style="color:#555; margin-bottom:10px;"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
       <p>Click to attach Image, Video or Audio (Optional)</p>
       <small>Max size: 50MB</small>
       <input type="file" id="customMedia" accept="image/*,video/*,audio/*" style="display:none;" onchange="previewMedia(this)">
     </div>
-
     <div id="mediaPreviewContainer" style="display:none;">
       <p style="font-size:8px; color:#00e5ff; margin-bottom:5px;">ATTACHED FILE:</p>
       <div id="mediaPreview"></div>
     </div>
-
     <button class="primary full" onclick="sendCustom()" style="margin-top: 15px;" id="sendCustomBtn">SEND REQUEST →</button>
   </div>
 </div>
 
 <div id="toast"></div>
-<script src="script.js"></script>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyCuXEcKm6Ezek77gLfVVfd90lDJrtiX9kM",
+    authDomain: "avex-store-max.firebaseapp.com",
+    projectId: "avex-store-max",
+    storageBucket: "avex-store-max.firebasestorage.app",
+    messagingSenderId: "1001431984392",
+    appId: "1:1001431984392:web:bcedc0915936d47877a4bd"
+  };
+  window.firebaseApp = initializeApp(firebaseConfig);
+</script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
