@@ -1,6 +1,6 @@
 // ===== CONFIGURATION =====
-const ADMIN_EMAIL = "avexedit111@gmail.com"; 
-const ADMIN_PASSWORD = "Quant25@stro13"; 
+const ADMIN_EMAIL = "ab"; 
+const ADMIN_PASSWORD = "12"; 
 
 import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
@@ -113,9 +113,11 @@ function renderCategories() {
     </div>
   `).join("");
 
-  // Populate dropdowns
-  $("prodType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
-  $("editProdType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
+  // Immediately populate dropdowns so they aren't empty
+  if (globalCategories.length > 0) {
+    $("prodType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
+    $("editProdType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
+  }
 }
 
 async function addCategory() {
@@ -203,15 +205,19 @@ async function toggleFeature(id) {
 }
 window.toggleFeature = toggleFeature;
 
-async function openAddModal() {
-  // Ensure categories are loaded before opening modal
-  if (globalCategories.length === 0) {
-    await fetchData(); 
+// FIXED: Instant open for Add Modal
+function openAddModal() {
+  // 1. Immediately populate the dropdown with the categories we already have in memory
+  if (globalCategories.length > 0) {
+    $("prodType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
   }
-  $("prodType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
+  
+  // 2. Clear the form
   $("addDeliverablesList").innerHTML = "";
   addDeliverableInput("addDeliverablesList");
   $("prodLink").value = "";
+  
+  // 3. Show the modal instantly
   $("addModal").classList.add("show");
 }
 window.openAddModal = openAddModal;
@@ -264,13 +270,14 @@ async function deleteProduct(id) {
 window.deleteProduct = deleteProduct;
 
 // --- EDITING LOGIC ---
-async function openEditModal(id) {
-  if (globalCategories.length === 0) await fetchData();
-  
+function openEditModal(id) {
   const p = globalProducts.find(x => x.id === id);
   if (!p) return;
 
-  $("editProdType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
+  // Instantly populate the dropdown
+  if (globalCategories.length > 0) {
+    $("editProdType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
+  }
   
   $("editProdId").value = p.id;
   $("editProdName").value = p.name;
