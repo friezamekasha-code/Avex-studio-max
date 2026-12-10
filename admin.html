@@ -32,37 +32,21 @@
   </header>
 
   <main class="admin-main">
-    <!-- STATS -->
     <div class="stats-grid">
-      <div class="glass stat-card">
-        <p class="eyebrow">TOTAL PRODUCTS</p>
-        <h2 id="statProducts">0</h2>
-      </div>
-      <div class="glass stat-card">
-        <p class="eyebrow">CATEGORIES</p>
-        <h2 id="statCategories">0</h2>
-      </div>
-      <div class="glass stat-card">
-        <p class="eyebrow">TOTAL ORDERS</p>
-        <h2 id="statOrders">0</h2>
-      </div>
+      <div class="glass stat-card"><p class="eyebrow">TOTAL PRODUCTS</p><h2 id="statProducts">0</h2></div>
+      <div class="glass stat-card"><p class="eyebrow">CATEGORIES</p><h2 id="statCategories">0</h2></div>
+      <div class="glass stat-card"><p class="eyebrow">TOTAL ORDERS</p><h2 id="statOrders">0</h2></div>
     </div>
 
-    <!-- CATEGORY MANAGER -->
-    <div class="section-title" style="margin-top: 30px;">
-      <h2>CATEGORY <span>MANAGER.</span></h2>
-    </div>
+    <div class="section-title" style="margin-top: 30px;"><h2>CATEGORY <span>MANAGER.</span></h2></div>
     <div class="glass" style="margin-bottom: 50px;">
       <div style="display:flex; gap:10px; margin-bottom: 20px;">
         <input type="text" id="newCatInput" placeholder="New Category Name (e.g. 3D MODEL)" style="flex:1; padding:12px; background:#070707; border:1px solid #292929; color:#fff; border-radius:4px; outline:none;">
         <button class="primary" onclick="addCategory()">ADD CATEGORY</button>
       </div>
-      <div id="categoryList" class="category-list">
-        <!-- Categories will be injected here -->
-      </div>
+      <div id="categoryList" class="category-list"></div>
     </div>
 
-    <!-- PRODUCT MANAGER -->
     <div class="section-title">
       <h2>PRODUCT <span>MANAGER.</span></h2>
       <button class="primary" onclick="openAddModal()">+ ADD PRODUCT</button>
@@ -70,18 +54,8 @@
 
     <div class="glass table-container">
       <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>NAME</th>
-            <th>CATEGORY</th>
-            <th>PRICE</th>
-            <th>ACTIONS</th>
-          </tr>
-        </thead>
-        <tbody id="adminProductList">
-          <!-- Products will be injected here by JS -->
-        </tbody>
+        <thead><tr><th>ID</th><th>NAME</th><th>CATEGORY</th><th>PRICE</th><th>ACTIONS</th></tr></thead>
+        <tbody id="adminProductList"></tbody>
       </table>
     </div>
   </main>
@@ -94,11 +68,7 @@
     <p class="eyebrow">NEW INVENTORY</p>
     <h2>ADD PRODUCT</h2>
     <input type="text" id="prodName" placeholder="Product Name">
-    
-    <select id="prodType">
-      <!-- Options injected by JS -->
-    </select>
-    
+    <select id="prodType"></select>
     <input type="number" id="prodPrice" placeholder="Price (e.g. 7.99)">
     <input type="text" id="prodImage" placeholder="Image Filename (e.g. images/pfp3.jpg)">
     <textarea id="prodDesc" placeholder="Description..."></textarea>
@@ -106,8 +76,7 @@
     
     <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
       <label style="display:block; font-size:9px; color:var(--red); margin-bottom:10px; letter-spacing:2px;">WHAT DO THEY RECEIVE? (e.g. Preset, Song)</label>
-      <div id="addDeliverablesList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
-      </div>
+      <div id="addDeliverablesList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
       <button type="button" onclick="addDeliverableInput('addDeliverablesList')" style="background:#111; border:1px dashed #333; color:#aaa; width:100%; padding:8px; border-radius:4px; cursor:pointer; font-size:9px;">+ ADD DELIVERABLE BUTTON</button>
     </div>
 
@@ -128,11 +97,7 @@
     <h2>EDIT PRODUCT</h2>
     <input type="hidden" id="editProdId">
     <input type="text" id="editProdName" placeholder="Product Name">
-    
-    <select id="editProdType">
-      <!-- Options injected by JS -->
-    </select>
-    
+    <select id="editProdType"></select>
     <input type="number" id="editProdPrice" placeholder="Price (e.g. 7.99)">
     <input type="text" id="editProdImage" placeholder="Image Filename">
     <textarea id="editProdDesc" placeholder="Description..."></textarea>
@@ -140,8 +105,7 @@
     
     <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
       <label style="display:block; font-size:9px; color:var(--red); margin-bottom:10px; letter-spacing:2px;">WHAT DO THEY RECEIVE?</label>
-      <div id="editDeliverablesList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
-      </div>
+      <div id="editDeliverablesList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
       <button type="button" onclick="addDeliverableInput('editDeliverablesList')" style="background:#111; border:1px dashed #333; color:#aaa; width:100%; padding:8px; border-radius:4px; cursor:pointer; font-size:9px;">+ ADD DELIVERABLE BUTTON</button>
     </div>
 
@@ -156,7 +120,6 @@
 
 <div id="toast"></div>
 
-<!-- FIREBASE SDK -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
   const firebaseConfig = {
@@ -169,8 +132,6 @@
   };
   window.firebaseApp = initializeApp(firebaseConfig);
 </script>
-
-<!-- MAIN SCRIPT -->
 <script type="module" src="admin.js"></script>
 </body>
 </html>
