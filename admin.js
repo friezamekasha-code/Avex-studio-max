@@ -113,14 +113,9 @@ function renderCategories() {
     </div>
   `).join("");
 
-  // Populate dropdowns only if categories exist
-  if (globalCategories.length > 0) {
-    $("prodType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
-    $("editProdType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
-  } else {
-    $("prodType").innerHTML = `<option value="">Loading...</option>`;
-    $("editProdType").innerHTML = `<option value="">Loading...</option>`;
-  }
+  // Populate dropdowns
+  $("prodType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
+  $("editProdType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
 }
 
 async function addCategory() {
@@ -209,10 +204,10 @@ async function toggleFeature(id) {
 window.toggleFeature = toggleFeature;
 
 async function openAddModal() {
-  // Force a fresh fetch of categories right before opening so the dropdown is definitely populated
-  const catSnapshot = await getDocs(collection(db, "categories"));
-  globalCategories = catSnapshot.docs.map(doc => doc.data());
-  
+  // Ensure categories are loaded before opening modal
+  if (globalCategories.length === 0) {
+    await fetchData(); 
+  }
   $("prodType").innerHTML = globalCategories.map(c => `<option value="${c.id}">${c.name.toUpperCase()}</option>`).join("");
   $("addDeliverablesList").innerHTML = "";
   addDeliverableInput("addDeliverablesList");
@@ -270,9 +265,7 @@ window.deleteProduct = deleteProduct;
 
 // --- EDITING LOGIC ---
 async function openEditModal(id) {
-  // Fetch categories just in case
-  const catSnapshot = await getDocs(collection(db, "categories"));
-  globalCategories = catSnapshot.docs.map(doc => doc.data());
+  if (globalCategories.length === 0) await fetchData();
   
   const p = globalProducts.find(x => x.id === id);
   if (!p) return;
