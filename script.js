@@ -1,6 +1,6 @@
 // ===== CONFIGURATION =====
-const TELEGRAM_BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"; 
-const TELEGRAM_CHAT_ID = "YOUR_CHAT_ID_HERE";
+const TELEGRAM_BOT_TOKEN = "9026521235:AAFKbeOdzpJPWDTUi5SVkvW8sIwY-WqwV2s"; 
+const TELEGRAM_CHAT_ID = "9134985584";
 const IMGBB_API_KEY = "YOUR_IMGBB_API_KEY_HERE"; 
 
 import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
