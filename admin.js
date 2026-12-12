@@ -1,10 +1,8 @@
-// ===== CONFIGURATION =====
-const ADMIN_EMAIL = "ab"; 
-const ADMIN_PASSWORD = "24"; 
-
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 const app = window.firebaseApp;
+const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
@@ -18,62 +16,60 @@ let globalCategories = [];
 function loginAdmin() {
   const email = $("adminEmail").value.trim();
   const pass = $("adminPass").value.trim();
-  
-  if (email === ADMIN_EMAIL && pass === ADMIN_PASSWORD) {
-    try { sessionStorage.setItem("avexAdminAuth", "true"); } catch(e) { window.isAdminAuth = true; }
-    $("loginError").style.display = "none";
-    loginScreen.style.display = "none";
-    dashboard.style.display = "flex";
-    toast("ACCESS GRANTED.");
-    loadDashboard();
-  } else {
-    $("loginError").style.display = "block";
-    toast("ACCESS DENIED.");
-  }
+  const errorMsg = $("loginError");
+
+  signInWithEmailAndPassword(auth, email, pass)
+    .then((userCredential) => {
+      // Login successful, the onAuthStateChanged listener will handle showing the dashboard
+      errorMsg.style.display = "none";
+      toast("ACCESS GRANTED.");
+    })
+    .catch((error) => {
+      // Login failed
+      errorMsg.style.display = "block";
+      toast("ACCESS DENIED. CHECK CREDENTIALS.");
+    });
 }
 window.loginAdmin = loginAdmin;
 
 function logoutAdmin() {
-  try { sessionStorage.removeItem("avexAdminAuth"); } catch(e) { window.isAdminAuth = false; }
-  location.reload();
+  signOut(auth).then(() => {
+    location.reload();
+  });
 }
 window.logoutAdmin = logoutAdmin;
 
-try {
-  if (sessionStorage.getItem("avexAdminAuth") === "true" || window.isAdminAuth === true) {
+// Listen for login state changes
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    // User is signed in
     loginScreen.style.display = "none";
     dashboard.style.display = "flex";
     loadDashboard();
+  } else {
+    // User is signed out
+    loginScreen.style.display = "grid";
+    dashboard.style.display = "none";
   }
-} catch(e) {}
+});
 
 // ===== FIREBASE DATA FETCHING =====
 async function fetchData() {
   try {
-    // 1. Fetch Categories
     const catSnapshot = await getDocs(collection(db, "categories"));
     globalCategories = catSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     
-    // 2. If database is empty, CREATE THE DEFAULT CATEGORIES
     if (globalCategories.length === 0) {
       globalCategories = [
-        {id: "pfp", name: "PFP"}, 
-        {id: "edit", name: "EDIT"}, 
-        {id: "song", name: "SONG"},
-        {id: "introoutro", name: "INTRO/OUTRO"}, 
-        {id: "twixtor", name: "TWIXTOR"}, 
-        {id: "ccpack", name: "CC PACK"}
+        {id: "pfp", name: "PFP"}, {id: "edit", name: "EDIT"}, {id: "song", name: "SONG"},
+        {id: "introoutro", name: "INTRO/OUTRO"}, {id: "twixtor", name: "TWIXTOR"}, {id: "ccpack", name: "CC PACK"}
       ];
-      for (let cat of globalCategories) { 
-        await setDoc(doc(db, "categories", cat.id), cat); 
-      }
+      for (let cat of globalCategories) { await setDoc(doc(db, "categories", cat.id), cat); }
     }
 
-    // 3. Fetch Products
     const prodSnapshot = await getDocs(collection(db, "products"));
     globalProducts = prodSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     globalProducts.sort((a, b) => parseInt(a.id) - parseInt(b.id));
-    
   } catch (e) {
     console.error("Firebase error:", e);
     toast("Error connecting to database.");
@@ -105,7 +101,7 @@ function getDeliverables(containerId) {
 
 // ===== DASHBOARD LOGIC =====
 async function loadDashboard() {
-  await fetchData(); // Wait for data to load
+  await fetchData();
   renderCategories();
   renderAdminProducts();
   $("statProducts").innerText = globalProducts.length;
@@ -211,7 +207,6 @@ async function toggleFeature(id) {
 }
 window.toggleFeature = toggleFeature;
 
-// No delays, instant open
 function openAddModal() {
   $("addDeliverablesList").innerHTML = "";
   addDeliverableInput("addDeliverablesList");
