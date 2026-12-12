@@ -55,7 +55,7 @@ async function loadData() {
     products.sort((a, b) => parseInt(a.id) - parseInt(b.id));
   } catch(e) {
     console.error("Firebase Error, using defaults:", e);
-    // FALLBACK: If Firebase fails (e.g., no internet), load the defaults so the page isn't blank
+    // FALLBACK: If Firebase fails, load the defaults so the page isn't blank
     categories = defaultCategories;
     products = defaultProducts;
   }
@@ -161,7 +161,9 @@ async function sendCustom(){
  const t=$("customType").value; const d=$("customDesc").value.trim(); const btn = $("sendCustomBtn");
  if(!d) return toast("Please describe what you want.");
  btn.textContent = "UPLOADING..."; btn.disabled = true; let fileLink = "";
- if (uploadedFile && IMGBB_API_KEY !== "YOUR_IMGBB_API_KEY_HERE") {
+ 
+ // FIX: Only try to upload if the API key is actually set
+ if (uploadedFile && IMGBB_API_KEY !== "YOUR_IMGBB_API_KEY_HERE" && IMGBB_API_KEY !== "") {
    try {
      const formData = new FormData(); formData.append("image", uploadedFile);
      const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: "POST", body: formData });
@@ -173,7 +175,8 @@ async function sendCustom(){
  let text = `🚨 NEW CUSTOM ORDER 🚨\n\n📦 Category: ${t}\n📝 Details: ${d}`;
  if (fileLink) { text += `\n\n📎 Attachment: ${fileLink}`; }
 
- if (TELEGRAM_BOT_TOKEN !== "YOUR_BOT_TOKEN_HERE") {
+ // FIX: Only try to send to Telegram if the Bot Token is actually set
+ if (TELEGRAM_BOT_TOKEN !== "YOUR_BOT_TOKEN_HERE" && TELEGRAM_BOT_TOKEN !== "") {
    try {
      const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: text })
@@ -181,6 +184,7 @@ async function sendCustom(){
      if(res.ok) { closeModal("customModal"); toast("ORDER SENT SUCCESSFULLY."); } else { throw new Error("Failed"); }
    } catch(e) { toast("Error sending. Please try again."); }
  } else {
+   // Fallback for when you haven't put your bot token in yet
    const msg = encodeURIComponent(text); window.open("https://t.me/AVEX_EDIT?text="+msg,"_blank");
    closeModal("customModal"); toast("Opened Telegram. Please press Send.");
  }
@@ -380,7 +384,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelect
 setTimeout(() => $("intro").classList.add("hide"), 2300);
 
 window.onload = async () => {
-  // We wrap the whole load process in a promise so it NEVER hangs the UI
   try {
     await loadData();
   } catch(e) {
@@ -388,7 +391,6 @@ window.onload = async () => {
     categories = defaultCategories;
     products = defaultProducts;
   } finally {
-    // These will ALWAYS run, so the screen will never be blank
     renderCategories();
     renderProducts();
     renderReviews();
