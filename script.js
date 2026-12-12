@@ -1,9 +1,9 @@
 // ===== CONFIGURATION =====
-const TELEGRAM_BOT_TOKEN = "9026521235:AAFKbeOdzpJPWDTUi5SVkvW8sIwY-WqwV2s"; 
-const TELEGRAM_CHAT_ID = "9134985584";
-const IMGBB_API_KEY = "ac51019ce6f2b8b4c139c619a0699b96"; 
+const TELEGRAM_BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"; 
+const TELEGRAM_CHAT_ID = "YOUR_CHAT_ID_HERE";
+const IMGBB_API_KEY = "YOUR_IMGBB_API_KEY_HERE"; 
 
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 const app = window.firebaseApp;
 const db = getFirestore(app);
@@ -23,16 +23,19 @@ const label=t=>{ const cat = categories.find(c => c.id === t); return cat ? cat.
 const money=n=>"$"+n.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
-// Fetch from Firebase
 async function loadData() {
   try {
     const catSnap = await getDocs(collection(db, "categories"));
     categories = catSnap.docs.map(doc => doc.data());
-    if(categories.length === 0) categories = defaultCategories;
+    
+    // Force create categories if the database is empty
+    if(categories.length === 0) {
+      categories = defaultCategories;
+      for (let cat of categories) { await setDoc(doc(db, "categories", cat.id), cat); }
+    }
 
     const prodSnap = await getDocs(collection(db, "products"));
     products = prodSnap.docs.map(doc => doc.data());
-    // Sort by timestamp ID
     products.sort((a, b) => parseInt(a.id) - parseInt(b.id));
   } catch(e) {
     console.error("Firebase Error:", e);
@@ -388,17 +391,14 @@ if (window.matchMedia("(pointer: fine)").matches) {
 document.querySelectorAll(".modal").forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove("show")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show"))});
 
-// ===== IMPORTANT FIX: Force Intro to hide even if Firebase is slow =====
 setTimeout(() => $("intro").classList.add("hide"), 2300);
 
-window.addEventListener('load', async () => {
-  // Run data fetch in the background
-  loadData().then(() => {
-    renderCategories();
-    renderProducts();
-    renderReviews();
-    if(categories.length > 0) { setHeroBest(categories[0].id); }
-  });
+window.onload = async () => {
+  await loadData();
+  renderCategories();
+  renderProducts();
+  renderReviews();
+  if(categories.length > 0) { setHeroBest(categories[0].id); }
 
   const scrambleElements = document.querySelectorAll('.scramble-text');
   const scramblers = [];
@@ -420,4 +420,4 @@ window.addEventListener('load', async () => {
     });
   }, { threshold: 0.2 });
   document.querySelectorAll(".reveal, .scramble-text").forEach(x => obs.observe(x));
-});
+};
