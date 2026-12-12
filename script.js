@@ -14,11 +14,7 @@ const defaultCategories = [
   {id: "introoutro", name: "INTRO/OUTRO"}, {id: "twixtor", name: "TWIXTOR"}, {id: "ccpack", name: "CC PACK"}
 ];
 
-const defaultProducts = [
-  {id:"1", name:"Shadow PFP Pack #01", type:"pfp", price:7.99, desc:"Dark cinematic profile visual with matching preset.", image:"images/pfp1.jpg", compat:"JPG/PNG • Preset included", featured:true, deliverable: ["Image (JPG/PNG)"], link:"#"},
-  {id:"2", name:"Neon PFP #02", type:"pfp", price:3, desc:"High-resolution creator profile picture.", image:"images/pfp2.jpg", compat:"JPG/PNG", featured:false, deliverable: ["Image (JPG/PNG)"], link:"#"},
-  {id:"3", name:"AVEX Edit Preset #01", type:"edit", price:5, desc:"Cinematic editing preset for your own clips.", image:"", compat:"Add supported app", featured:true, deliverable: ["Preset File (.xmp)"], link:"#"}
-];
+const defaultproducts=[];
 
 let products = [];
 let categories = [];
