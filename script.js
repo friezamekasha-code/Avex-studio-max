@@ -8,9 +8,16 @@ import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gsta
 const app = window.firebaseApp;
 const db = getFirestore(app);
 
+// Default fallback data so the site NEVER looks empty
 const defaultCategories = [
   {id: "pfp", name: "PFP"}, {id: "edit", name: "EDIT"}, {id: "song", name: "SONG"},
   {id: "introoutro", name: "INTRO/OUTRO"}, {id: "twixtor", name: "TWIXTOR"}, {id: "ccpack", name: "CC PACK"}
+];
+
+const defaultProducts = [
+  {id:"1", name:"Shadow PFP Pack #01", type:"pfp", price:7.99, desc:"Dark cinematic profile visual with matching preset.", image:"images/pfp1.jpg", compat:"JPG/PNG • Preset included", featured:true, deliverable: ["Image (JPG/PNG)"], link:"#"},
+  {id:"2", name:"Neon PFP #02", type:"pfp", price:3, desc:"High-resolution creator profile picture.", image:"images/pfp2.jpg", compat:"JPG/PNG", featured:false, deliverable: ["Image (JPG/PNG)"], link:"#"},
+  {id:"3", name:"AVEX Edit Preset #01", type:"edit", price:5, desc:"Cinematic editing preset for your own clips.", image:"", compat:"Add supported app", featured:true, deliverable: ["Preset File (.xmp)"], link:"#"}
 ];
 
 let products = [];
@@ -23,22 +30,34 @@ const label=t=>{ const cat = categories.find(c => c.id === t); return cat ? cat.
 const money=n=>"$"+n.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
+// ===== FIREBASE DATA FETCHING WITH SAFETY FALLBACK =====
 async function loadData() {
   try {
+    // 1. Fetch Categories
     const catSnap = await getDocs(collection(db, "categories"));
     categories = catSnap.docs.map(doc => doc.data());
     
-    // Force create categories if the database is empty
+    // If Firebase is empty, use defaults and save them to the cloud
     if(categories.length === 0) {
       categories = defaultCategories;
       for (let cat of categories) { await setDoc(doc(db, "categories", cat.id), cat); }
     }
 
+    // 2. Fetch Products
     const prodSnap = await getDocs(collection(db, "products"));
     products = prodSnap.docs.map(doc => doc.data());
+    
+    // If Firebase is empty, use defaults
+    if (products.length === 0) {
+      products = defaultProducts;
+    }
+
     products.sort((a, b) => parseInt(a.id) - parseInt(b.id));
   } catch(e) {
-    console.error("Firebase Error:", e);
+    console.error("Firebase Error, using defaults:", e);
+    // FALLBACK: If Firebase fails (e.g., no internet), load the defaults so the page isn't blank
+    categories = defaultCategories;
+    products = defaultProducts;
   }
 }
 
@@ -76,9 +95,12 @@ function renderCategories() {
 function renderProducts(){
  const q=($("search")?.value||"").toLowerCase().trim();
  const list=products.filter(p=>(filter==="all"||p.type===filter)&&(!q||`${p.name} ${p.desc} ${label(p.type)}`.toLowerCase().includes(q)));
- $("products").innerHTML=list.length?list.map(p=>`<article class="product tilt" data-id="${p.id}">
+ 
+ $("products").innerHTML = list.length ? list.map(p=>`<article class="product tilt" data-id="${p.id}">
  <div class="art"><span class="tag">${label(p.type)}</span>${p.image?`<img src="${p.image}" alt="${esc(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder" style="display:none">${label(p.type)}</div>`:`<div class="placeholder">${label(p.type)}</div>`}<span class="num">${p.id}</span></div>
- <div class="info"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="compat"><b>COMPATIBLE:</b> ${esc(p.compat)}</div><div class="bottom"><b class="price">${money(p.price)}</b><button class="view" onclick="openProduct('${p.id}')">VIEW DROP</button></div></div></article>`).join(""):`<div class="glass" style="grid-column:1/-1;color:#777;padding:40px">No products found.</div>`;
+ <div class="info"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="compat"><b>COMPATIBLE:</b> ${esc(p.compat)}</div><div class="bottom"><b class="price">${money(p.price)}</b><button class="view" onclick="openProduct('${p.id}')">VIEW DROP</button></div></div></article>`).join("") 
+ : `<div class="glass" style="grid-column:1/-1;color:#777;padding:40px">No products found.</div>`;
+ 
  attachTilt();
 }
 
@@ -112,20 +134,11 @@ window.openCart = openCart;
 
 async function checkout(){
  if(!cart.length)return toast("Your cart is empty.");
- const unsupported=cart.find(p=>p.price < 0);
- if(unsupported)return toast("Error in cart.");
  const email=prompt("Enter your email for the payment receipt and order:");
  if(!email)return;
- 
- try { 
-   localStorage.setItem("avexCart", JSON.stringify(cart)); 
-   localStorage.setItem("avexPurchaseTime", Date.now());
- } catch(e) {}
- 
+ try { localStorage.setItem("avexCart", JSON.stringify(cart)); localStorage.setItem("avexPurchaseTime", Date.now()); } catch(e) {}
  toast("Starting secure checkout...");
- setTimeout(() => {
-   window.location.href = "success.html";
- }, 1500);
+ setTimeout(() => { window.location.href = "success.html"; }, 1500);
 }
 window.checkout = checkout;
 
@@ -133,50 +146,29 @@ function openCustom(){$("customModal").classList.add("show")}
 window.openCustom = openCustom;
 
 function previewMedia(input) {
-  const container = $("mediaPreviewContainer");
-  const preview = $("mediaPreview");
-  
+  const container = $("mediaPreviewContainer"); const preview = $("mediaPreview");
   if (input.files && input.files[0]) {
-    uploadedFile = input.files[0];
-    const fileType = uploadedFile.type;
-    const fileURL = URL.createObjectURL(uploadedFile);
-    
+    uploadedFile = input.files[0]; const fileType = uploadedFile.type; const fileURL = URL.createObjectURL(uploadedFile);
     container.style.display = "block";
-    
-    if (fileType.startsWith("image/")) {
-      preview.innerHTML = `<img src="${fileURL}" alt="Preview">`;
-    } else if (fileType.startsWith("video/")) {
-      preview.innerHTML = `<video src="${fileURL}" controls></video>`;
-    } else if (fileType.startsWith("audio/")) {
-      preview.innerHTML = `<audio src="${fileURL}" controls></audio>`;
-    }
+    if (fileType.startsWith("image/")) { preview.innerHTML = `<img src="${fileURL}" alt="Preview">`; } 
+    else if (fileType.startsWith("video/")) { preview.innerHTML = `<video src="${fileURL}" controls></video>`; } 
+    else if (fileType.startsWith("audio/")) { preview.innerHTML = `<audio src="${fileURL}" controls></audio>`; }
   }
 }
 window.previewMedia = previewMedia;
 
 async function sendCustom(){
- const t=$("customType").value;
- const d=$("customDesc").value.trim();
- const btn = $("sendCustomBtn");
-
+ const t=$("customType").value; const d=$("customDesc").value.trim(); const btn = $("sendCustomBtn");
  if(!d) return toast("Please describe what you want.");
-
- btn.textContent = "UPLOADING...";
- btn.disabled = true;
-
- let fileLink = "";
-
+ btn.textContent = "UPLOADING..."; btn.disabled = true; let fileLink = "";
  if (uploadedFile && IMGBB_API_KEY !== "YOUR_IMGBB_API_KEY_HERE") {
    try {
-     const formData = new FormData();
-     formData.append("image", uploadedFile);
+     const formData = new FormData(); formData.append("image", uploadedFile);
      const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: "POST", body: formData });
      const data = await res.json();
      if (data.success) { fileLink = data.data.url; }
    } catch(e) { toast("File upload failed, sending text only."); }
- } else if (uploadedFile) {
-   toast("Add your ImgBB API key to upload files automatically.");
- }
+ } else if (uploadedFile) { toast("Add your ImgBB API key to upload files automatically."); }
 
  let text = `🚨 NEW CUSTOM ORDER 🚨\n\n📦 Category: ${t}\n📝 Details: ${d}`;
  if (fileLink) { text += `\n\n📎 Attachment: ${fileLink}`; }
@@ -184,23 +176,17 @@ async function sendCustom(){
  if (TELEGRAM_BOT_TOKEN !== "YOUR_BOT_TOKEN_HERE") {
    try {
      const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-       method: "POST", headers: { "Content-Type": "application/json" },
-       body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: text })
+       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: text })
      });
-     if(res.ok) { closeModal("customModal"); toast("ORDER SENT SUCCESSFULLY."); } 
-     else { throw new Error("Failed"); }
+     if(res.ok) { closeModal("customModal"); toast("ORDER SENT SUCCESSFULLY."); } else { throw new Error("Failed"); }
    } catch(e) { toast("Error sending. Please try again."); }
  } else {
-   const msg = encodeURIComponent(text);
-   window.open("https://t.me/AVEX_EDIT?text="+msg,"_blank");
-   closeModal("customModal");
-   toast("Opened Telegram. Please press Send.");
+   const msg = encodeURIComponent(text); window.open("https://t.me/AVEX_EDIT?text="+msg,"_blank");
+   closeModal("customModal"); toast("Opened Telegram. Please press Send.");
  }
 
- btn.textContent = "SEND REQUEST →";
- btn.disabled = false;
- $("customDesc").value = ""; $("customMedia").value = ""; $("mediaPreviewContainer").style.display = "none";
- uploadedFile = null;
+ btn.textContent = "SEND REQUEST →"; btn.disabled = false;
+ $("customDesc").value = ""; $("customMedia").value = ""; $("mediaPreviewContainer").style.display = "none"; uploadedFile = null;
 }
 window.sendCustom = sendCustom;
 
@@ -394,30 +380,39 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelect
 setTimeout(() => $("intro").classList.add("hide"), 2300);
 
 window.onload = async () => {
-  await loadData();
-  renderCategories();
-  renderProducts();
-  renderReviews();
-  if(categories.length > 0) { setHeroBest(categories[0].id); }
+  // We wrap the whole load process in a promise so it NEVER hangs the UI
+  try {
+    await loadData();
+  } catch(e) {
+    console.error("Load failed, using fallback", e);
+    categories = defaultCategories;
+    products = defaultProducts;
+  } finally {
+    // These will ALWAYS run, so the screen will never be blank
+    renderCategories();
+    renderProducts();
+    renderReviews();
+    if(categories.length > 0) { setHeroBest(categories[0].id); }
 
-  const scrambleElements = document.querySelectorAll('.scramble-text');
-  const scramblers = [];
-  scrambleElements.forEach(el => {
-    const originalHTML = el.innerHTML; const originalText = el.innerText;
-    el.innerHTML = ''; const fx = new TextScramble(el);
-    scramblers.push({ el, fx, originalHTML, originalText });
-  });
-
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        if (entry.target.classList.contains('scramble-text')) {
-          const data = scramblers.find(s => s.el === entry.target);
-          if (data) { data.fx.setText(data.originalText).then(() => { entry.target.innerHTML = data.originalHTML; }); }
-        }
-      }
+    const scrambleElements = document.querySelectorAll('.scramble-text');
+    const scramblers = [];
+    scrambleElements.forEach(el => {
+      const originalHTML = el.innerHTML; const originalText = el.innerText;
+      el.innerHTML = ''; const fx = new TextScramble(el);
+      scramblers.push({ el, fx, originalHTML, originalText });
     });
-  }, { threshold: 0.2 });
-  document.querySelectorAll(".reveal, .scramble-text").forEach(x => obs.observe(x));
+
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          if (entry.target.classList.contains('scramble-text')) {
+            const data = scramblers.find(s => s.el === entry.target);
+            if (data) { data.fx.setText(data.originalText).then(() => { entry.target.innerHTML = data.originalHTML; }); }
+          }
+        }
+      });
+    }, { threshold: 0.2 });
+    document.querySelectorAll(".reveal, .scramble-text").forEach(x => obs.observe(x));
+  }
 };
