@@ -1,9 +1,9 @@
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 const app = window.firebaseApp;
-const auth = getAuth(app);
 const db = getFirestore(app);
+const auth = getAuth(app);
 
 const $ = id => document.getElementById(id);
 const loginScreen = $("loginScreen");
@@ -19,13 +19,11 @@ function loginAdmin() {
   const errorMsg = $("loginError");
 
   signInWithEmailAndPassword(auth, email, pass)
-    .then((userCredential) => {
-      // Login successful, the onAuthStateChanged listener will handle showing the dashboard
+    .then(() => {
       errorMsg.style.display = "none";
       toast("ACCESS GRANTED.");
     })
-    .catch((error) => {
-      // Login failed
+    .catch(() => {
       errorMsg.style.display = "block";
       toast("ACCESS DENIED. CHECK CREDENTIALS.");
     });
@@ -33,21 +31,16 @@ function loginAdmin() {
 window.loginAdmin = loginAdmin;
 
 function logoutAdmin() {
-  signOut(auth).then(() => {
-    location.reload();
-  });
+  signOut(auth).then(() => { location.reload(); });
 }
 window.logoutAdmin = logoutAdmin;
 
-// Listen for login state changes
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    // User is signed in
     loginScreen.style.display = "none";
     dashboard.style.display = "flex";
     loadDashboard();
   } else {
-    // User is signed out
     loginScreen.style.display = "grid";
     dashboard.style.display = "none";
   }
@@ -82,7 +75,7 @@ function addDeliverableInput(containerId, value = "") {
   const div = document.createElement("div");
   div.className = "deliverable-input-group";
   div.innerHTML = `
-    <input type="text" placeholder="e.g. Preset File (.xmp)" value="${value}">
+    <input type="text" placeholder="e.g. XML Project File" value="${value}">
     <button type="button" onclick="this.parentElement.remove()">×</button>
   `;
   container.appendChild(div);
@@ -215,9 +208,7 @@ function openAddModal() {
 }
 window.openAddModal = openAddModal;
 
-function closeModal(id) {
-  $(id).classList.remove("show");
-}
+function closeModal(id) { $(id).classList.remove("show"); }
 window.closeModal = closeModal;
 
 async function addProduct() {
