@@ -100,19 +100,22 @@
     </select>
     
     <input type="number" id="prodPrice" placeholder="Price (e.g. 7.99)">
-    <input type="text" id="prodImage" placeholder="Image Filename (e.g. images/pfp3.jpg)">
+    
+    <!-- UPDATED: Image / Video Link -->
+    <input type="text" id="prodImage" placeholder="Image URL or YouTube Link">
+    
     <textarea id="prodDesc" placeholder="Description..."></textarea>
-    <input type="text" id="prodCompat" placeholder="Compatibility (e.g. MP4 / JPG)">
+    <input type="text" id="prodCompat" placeholder="Compatibility (e.g. MP4 / XML)">
     
     <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
-      <label style="display:block; font-size:9px; color:var(--red); margin-bottom:10px; letter-spacing:2px;">WHAT DO THEY RECEIVE? (e.g. Preset, Song)</label>
+      <label style="display:block; font-size:9px; color:var(--red); margin-bottom:10px; letter-spacing:2px;">WHAT DO THEY RECEIVE? (e.g. XML, Preset)</label>
       <div id="addDeliverablesList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
       <button type="button" onclick="addDeliverableInput('addDeliverablesList')" style="background:#111; border:1px dashed #333; color:#aaa; width:100%; padding:8px; border-radius:4px; cursor:pointer; font-size:9px;">+ ADD DELIVERABLE BUTTON</button>
     </div>
 
     <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
       <label style="display:block; font-size:9px; color:#00e5ff; margin-bottom:10px; letter-spacing:2px;">SECURE DOWNLOAD LINK (Only revealed after payment)</label>
-      <input type="text" id="prodLink" placeholder="e.g. https://drive.google.com/your-file-link">
+      <input type="text" id="prodLink" placeholder="e.g. https://drive.google.com/your-xml-link">
     </div>
 
     <button class="primary full" onclick="addProduct()">SAVE TO DATABASE →</button>
@@ -133,7 +136,10 @@
     </select>
     
     <input type="number" id="editProdPrice" placeholder="Price (e.g. 7.99)">
-    <input type="text" id="editProdImage" placeholder="Image Filename">
+    
+    <!-- UPDATED: Image / Video Link -->
+    <input type="text" id="editProdImage" placeholder="Image URL or YouTube Link">
+    
     <textarea id="editProdDesc" placeholder="Description..."></textarea>
     <input type="text" id="editProdCompat" placeholder="Compatibility">
     
@@ -145,7 +151,7 @@
 
     <div style="border: 1px solid #292929; padding: 15px; border-radius: 6px; margin-bottom: 12px; background:#050505;">
       <label style="display:block; font-size:9px; color:#00e5ff; margin-bottom:10px; letter-spacing:2px;">SECURE DOWNLOAD LINK</label>
-      <input type="text" id="editProdLink" placeholder="e.g. https://drive.google.com/your-file-link">
+      <input type="text" id="editProdLink" placeholder="e.g. https://drive.google.com/your-xml-link">
     </div>
 
     <button class="primary full" onclick="saveEditedProduct()">SAVE CHANGES →</button>
@@ -167,8 +173,6 @@
   };
   window.firebaseApp = initializeApp(firebaseConfig);
 </script>
-
-<!-- MAIN SCRIPT -->
 <script type="module" src="admin.js"></script>
 </body>
 </html>
