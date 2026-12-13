@@ -26,22 +26,30 @@ const label=t=>{ const cat = categories.find(c => c.id === t); return cat ? cat.
 const money=n=>"$"+n.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
-// NEW: Helper to detect YouTube or Video links
+// Helper to detect YouTube or Video links
 function getMediaHTML(url, name, type) {
   if (!url) return `<div class="placeholder">${type}</div>`;
   
+  // Clean up YouTube Shorts links
+  if (url.includes("youtube.com/shorts/")) {
+    let videoId = url.split("shorts/")[1].split("?")[0];
+    url = `https://www.youtube.com/watch?v=${videoId}`;
+  }
+
   // Check if it's a YouTube link
   if (url.includes("youtube.com") || url.includes("youtu.be")) {
     let videoId = "";
     if (url.includes("v=")) videoId = url.split("v=")[1].split("&")[0];
     else if (url.includes("youtu.be/")) videoId = url.split("youtu.be/")[1].split("?")[0];
     
-    return `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=0&controls=1&showinfo=0&rel=0" frameborder="0" allowfullscreen style="border-radius: 12px; border: 1px solid #333;"></iframe>`;
+    return `<div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#000;">
+      <iframe src="https://www.youtube.com/embed/${videoId}?autoplay=0&controls=1&rel=0" frameborder="0" allowfullscreen style="width:100%; height:100%;"></iframe>
+    </div>`;
   }
   
   // Check if it's an MP4 video link
   if (url.endsWith(".mp4") || url.includes("video")) {
-    return `<video src="${url}" controls style="width:100%; height:100%; object-fit:cover; border-radius: 12px; border: 1px solid #333;"></video>`;
+    return `<video src="${url}" controls style="width:100%; height:100%; object-fit:cover; position:absolute; inset:0;"></video>`;
   }
   
   // Otherwise, treat as image
@@ -123,10 +131,8 @@ function openProduct(id){
    deliverableHTML = `<div style="margin-top:15px; margin-bottom:15px; padding:15px; border:1px dashed #333; background:#0a0a0a; border-radius:8px;"><p style="font-size:8px; color:var(--red); letter-spacing:2px; margin-bottom:8px;">WHAT YOU WILL RECEIVE:</p><ul style="list-style:none; padding:0; margin:0; font-size:10px; color:#ddd; line-height:2;">${p.deliverable.map(d => `<li>✓ ${esc(d)}</li>`).join("")}</ul></div>`;
  }
  
- // Use the new video-aware media HTML
  let mediaHTML = getMediaHTML(p.image, p.name, label(p.type));
- // Wrap it in the modalImg class for styling
- mediaHTML = `<div class="modalImg" style="padding:0; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#070707;">${mediaHTML}</div>`;
+ mediaHTML = `<div class="modalImg" style="padding:0; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#070707; position:relative;">${mediaHTML}</div>`;
 
  $("productContent").innerHTML=`${mediaHTML}
  <p class="eyebrow">${label(p.type)} / AVEX DROP</p><h2>${esc(p.name)}</h2><p class="modalDesc">${esc(p.desc)}</p>
@@ -253,15 +259,23 @@ function attachTilt(){
   })
 }
 
+// UPDATED: Fixed Best of the Month Logic
 function setHeroBest(type, btn) {
   if (btn) {
     document.querySelectorAll('.hb-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
+  
+  // 1. Try to find a FEATURED product in this category
   let p = products.find(x => x.type === type && x.featured === true);
+  
+  // 2. If no featured product, find ANY product in this category
   if (!p) p = products.find(x => x.type === type);
-  if (type === 'all' || !p) p = products.find(x => x.featured === true) || products[0]; 
-  if (!p) return;
+  
+  // 3. If the category is totally empty, fallback to the first product overall
+  if (!p) p = products[0]; 
+  
+  if (!p) return; // Safety check if store is empty
 
   const showcase = document.getElementById('heroBestShowcase');
   showcase.innerHTML = `<article class="product" style="width:100%; box-shadow:none; background:#090909; border-color:#2a2a2a; display:flex; flex-direction:row; align-items:center; overflow:hidden;">
