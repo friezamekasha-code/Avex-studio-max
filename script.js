@@ -14,7 +14,7 @@ const defaultCategories = [
   {id: "introoutro", name: "INTRO/OUTRO"}, {id: "twixtor", name: "TWIXTOR"}, {id: "ccpack", name: "CC PACK"}
 ];
 
-const defaultproducts=[];
+const defaultProducts = [];
 
 let products = [];
 let categories = [];
@@ -26,24 +26,20 @@ const label=t=>{ const cat = categories.find(c => c.id === t); return cat ? cat.
 const money=n=>"$"+n.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
-// ===== FIREBASE DATA FETCHING WITH SAFETY FALLBACK =====
+// ===== FIREBASE DATA FETCHING =====
 async function loadData() {
   try {
-    // 1. Fetch Categories
     const catSnap = await getDocs(collection(db, "categories"));
     categories = catSnap.docs.map(doc => doc.data());
     
-    // If Firebase is empty, use defaults and save them to the cloud
     if(categories.length === 0) {
       categories = defaultCategories;
       for (let cat of categories) { await setDoc(doc(db, "categories", cat.id), cat); }
     }
 
-    // 2. Fetch Products
     const prodSnap = await getDocs(collection(db, "products"));
     products = prodSnap.docs.map(doc => doc.data());
     
-    // If Firebase is empty, use defaults
     if (products.length === 0) {
       products = defaultProducts;
     }
@@ -51,7 +47,6 @@ async function loadData() {
     products.sort((a, b) => parseInt(a.id) - parseInt(b.id));
   } catch(e) {
     console.error("Firebase Error, using defaults:", e);
-    // FALLBACK: If Firebase fails, load the defaults so the page isn't blank
     categories = defaultCategories;
     products = defaultProducts;
   }
@@ -128,13 +123,21 @@ window.removeCart = removeCart;
 function openCart(){updateCart();$("cartModal").classList.add("show");flash()}
 window.openCart = openCart;
 
+// UPDATED: Redirects to payment.html now
 async function checkout(){
  if(!cart.length)return toast("Your cart is empty.");
  const email=prompt("Enter your email for the payment receipt and order:");
  if(!email)return;
- try { localStorage.setItem("avexCart", JSON.stringify(cart)); localStorage.setItem("avexPurchaseTime", Date.now()); } catch(e) {}
+ 
+ try { 
+   localStorage.setItem("avexCart", JSON.stringify(cart)); 
+   localStorage.setItem("avexPurchaseTime", Date.now());
+ } catch(e) {}
+ 
  toast("Starting secure checkout...");
- setTimeout(() => { window.location.href = "success.html"; }, 1500);
+ setTimeout(() => {
+   window.location.href = "payment.html"; 
+ }, 1500);
 }
 window.checkout = checkout;
 
@@ -158,7 +161,6 @@ async function sendCustom(){
  if(!d) return toast("Please describe what you want.");
  btn.textContent = "UPLOADING..."; btn.disabled = true; let fileLink = "";
  
- // FIX: Only try to upload if the API key is actually set
  if (uploadedFile && IMGBB_API_KEY !== "YOUR_IMGBB_API_KEY_HERE" && IMGBB_API_KEY !== "") {
    try {
      const formData = new FormData(); formData.append("image", uploadedFile);
@@ -171,7 +173,6 @@ async function sendCustom(){
  let text = `🚨 NEW CUSTOM ORDER 🚨\n\n📦 Category: ${t}\n📝 Details: ${d}`;
  if (fileLink) { text += `\n\n📎 Attachment: ${fileLink}`; }
 
- // FIX: Only try to send to Telegram if the Bot Token is actually set
  if (TELEGRAM_BOT_TOKEN !== "YOUR_BOT_TOKEN_HERE" && TELEGRAM_BOT_TOKEN !== "") {
    try {
      const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
@@ -180,7 +181,6 @@ async function sendCustom(){
      if(res.ok) { closeModal("customModal"); toast("ORDER SENT SUCCESSFULLY."); } else { throw new Error("Failed"); }
    } catch(e) { toast("Error sending. Please try again."); }
  } else {
-   // Fallback for when you haven't put your bot token in yet
    const msg = encodeURIComponent(text); window.open("https://t.me/AVEX_EDIT?text="+msg,"_blank");
    closeModal("customModal"); toast("Opened Telegram. Please press Send.");
  }
