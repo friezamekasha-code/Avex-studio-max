@@ -1,0 +1,121 @@
+.payment-container {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, #0a0a0a 0%, #030303 100%);
+}
+
+.payment-box {
+  width: min(600px, 100%);
+  padding: 40px;
+  border: 1px solid var(--line);
+  background: rgba(10, 10, 10, 0.8);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+}
+
+.payment-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.method-card {
+  border: 1px solid #222;
+  border-radius: 12px;
+  padding: 25px;
+  background: linear-gradient(145deg, #0a0a0a, #050505);
+  transition: 0.3s;
+}
+
+.method-card:hover {
+  border-color: rgba(255, 23, 68, 0.4);
+  box-shadow: 0 0 25px rgba(255, 23, 68, 0.05);
+}
+
+.method-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.method-header h3 {
+  font-size: 16px;
+  color: #fff;
+}
+
+.badge {
+  font-size: 8px;
+  letter-spacing: 1px;
+  padding: 5px 10px;
+  border: 1px solid var(--red);
+  color: var(--red);
+  border-radius: 20px;
+}
+
+.method-card p {
+  font-size: 10px;
+  color: #777;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
+.method-details {
+  border-top: 1px dashed #333;
+  margin-top: 15px;
+  padding-top: 15px;
+  animation: fadeIn 0.4s ease;
+}
+
+/* NEW: Phone Number Display */
+.phone-display {
+  background: #111;
+  border: 1px solid var(--red);
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.2s;
+  box-shadow: 0 0 15px rgba(255, 23, 68, 0.1);
+}
+
+.phone-display:hover {
+  background: #1a0a0a;
+  box-shadow: 0 0 25px rgba(255, 23, 68, 0.3);
+}
+
+.phone-display span {
+  display: block;
+  font-size: 24px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(255,255,255,0.2);
+}
+
+.phone-display small {
+  display: block;
+  font-size: 8px;
+  color: var(--red);
+  margin-top: 5px;
+  letter-spacing: 2px;
+}
+
+.method-details input {
+  width: 100%;
+  padding: 13px;
+  background: #070707;
+  color: #fff;
+  border: 1px solid #292929;
+  margin-bottom: 12px;
+  outline: none;
+  border-radius: 4px;
+  text-align: center;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
