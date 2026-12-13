@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#030303">
+<title>ΛVΞX — Secure Checkout</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="payment.css">
+</head>
+<body>
+
+<div class="payment-container">
+  <div class="payment-box glass">
+    <p class="eyebrow" style="text-align: center;">SECURE CHECKOUT</p>
+    <h1 style="text-align: center; margin-bottom: 10px;">CHOOSE YOUR <span>METHOD.</span></h1>
+    <p class="sub" style="text-align: center; margin: 0 auto 30px;">Select how you want to complete your purchase. Your download links will unlock immediately after verification.</p>
+
+    <div class="payment-methods">
+      
+      <!-- TELEBIRR OPTION -->
+      <div class="method-card" id="telebirr-card">
+        <div class="method-header">
+          <h3>🇪🇹 TELEBIRR</h3>
+          <span class="badge">LOCAL</span>
+        </div>
+        <p>Pay securely using your Telebirr mobile wallet.</p>
+        <button class="primary full" onclick="showTelebirr()">PAY WITH TELEBIRR</button>
+        
+        <!-- Telebirr Details (Hidden by default) -->
+        <div id="telebirr-details" class="method-details" style="display: none;">
+          <p style="font-size: 10px; color: #888; margin-bottom: 10px;">1. Open your Telebirr app and send the exact amount to this number:</p>
+          
+          <!-- CLICKABLE PHONE NUMBER -->
+          <div class="phone-display" onclick="copyPhoneNumber()">
+            <span id="telebirr-phone">0935630202</span>
+            <small>CLICK TO COPY</small>
+          </div>
+
+          <p style="font-size: 10px; color: #888; margin-bottom: 10px; margin-top: 20px;">2. Paste your Transaction ID below to verify and unlock downloads.</p>
+          <input type="text" id="telebirrRef" placeholder="Enter Telebirr Transaction ID">
+          <button class="primary full" onclick="verifyTelebirr()">VERIFY PAYMENT →</button>
+        </div>
+      </div>
+
+      <!-- INTERNATIONAL OPTION -->
+      <div class="method-card" id="intl-card">
+        <div class="method-header">
+          <h3>🌍 INTERNATIONAL</h3>
+          <span class="badge">CARD / PAYONEER</span>
+        </div>
+        <p>Pay securely using Payoneer, Credit Card, or PayPal.</p>
+        <button class="secondary full" onclick="payInternational()">PAY WITH CARD</button>
+      </div>
+
+    </div>
+    
+    <div style="text-align: center; margin-top: 20px;">
+      <a href="index.html" style="font-size: 10px; color: #777; text-decoration: underline;">Cancel and return to store</a>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="payment.js"></script>
+</body>
+</html>
