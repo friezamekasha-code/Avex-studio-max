@@ -26,7 +26,28 @@ const label=t=>{ const cat = categories.find(c => c.id === t); return cat ? cat.
 const money=n=>"$"+n.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
-// ===== FIREBASE DATA FETCHING =====
+// NEW: Helper to detect YouTube or Video links
+function getMediaHTML(url, name, type) {
+  if (!url) return `<div class="placeholder">${type}</div>`;
+  
+  // Check if it's a YouTube link
+  if (url.includes("youtube.com") || url.includes("youtu.be")) {
+    let videoId = "";
+    if (url.includes("v=")) videoId = url.split("v=")[1].split("&")[0];
+    else if (url.includes("youtu.be/")) videoId = url.split("youtu.be/")[1].split("?")[0];
+    
+    return `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=0&controls=1&showinfo=0&rel=0" frameborder="0" allowfullscreen style="border-radius: 12px; border: 1px solid #333;"></iframe>`;
+  }
+  
+  // Check if it's an MP4 video link
+  if (url.endsWith(".mp4") || url.includes("video")) {
+    return `<video src="${url}" controls style="width:100%; height:100%; object-fit:cover; border-radius: 12px; border: 1px solid #333;"></video>`;
+  }
+  
+  // Otherwise, treat as image
+  return `<img src="${url}" alt="${name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder" style="display:none">${type}</div>`;
+}
+
 async function loadData() {
   try {
     const catSnap = await getDocs(collection(db, "categories"));
@@ -88,7 +109,7 @@ function renderProducts(){
  const list=products.filter(p=>(filter==="all"||p.type===filter)&&(!q||`${p.name} ${p.desc} ${label(p.type)}`.toLowerCase().includes(q)));
  
  $("products").innerHTML = list.length ? list.map(p=>`<article class="product tilt" data-id="${p.id}">
- <div class="art"><span class="tag">${label(p.type)}</span>${p.image?`<img src="${p.image}" alt="${esc(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder" style="display:none">${label(p.type)}</div>`:`<div class="placeholder">${label(p.type)}</div>`}<span class="num">${p.id}</span></div>
+ <div class="art"><span class="tag">${label(p.type)}</span>${getMediaHTML(p.image, p.name, label(p.type))}<span class="num">${p.id}</span></div>
  <div class="info"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="compat"><b>COMPATIBLE:</b> ${esc(p.compat)}</div><div class="bottom"><b class="price">${money(p.price)}</b><button class="view" onclick="openProduct('${p.id}')">VIEW DROP</button></div></div></article>`).join("") 
  : `<div class="glass" style="grid-column:1/-1;color:#777;padding:40px">No products found.</div>`;
  
@@ -101,7 +122,13 @@ function openProduct(id){
  if (p.deliverable && p.deliverable.length > 0) {
    deliverableHTML = `<div style="margin-top:15px; margin-bottom:15px; padding:15px; border:1px dashed #333; background:#0a0a0a; border-radius:8px;"><p style="font-size:8px; color:var(--red); letter-spacing:2px; margin-bottom:8px;">WHAT YOU WILL RECEIVE:</p><ul style="list-style:none; padding:0; margin:0; font-size:10px; color:#ddd; line-height:2;">${p.deliverable.map(d => `<li>✓ ${esc(d)}</li>`).join("")}</ul></div>`;
  }
- $("productContent").innerHTML=`${p.image?`<img class="modalImg" src="${p.image}" alt="${esc(p.name)}">`:`<div class="modalImg art"><div class="placeholder">${label(p.type)}</div></div>`}
+ 
+ // Use the new video-aware media HTML
+ let mediaHTML = getMediaHTML(p.image, p.name, label(p.type));
+ // Wrap it in the modalImg class for styling
+ mediaHTML = `<div class="modalImg" style="padding:0; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#070707;">${mediaHTML}</div>`;
+
+ $("productContent").innerHTML=`${mediaHTML}
  <p class="eyebrow">${label(p.type)} / AVEX DROP</p><h2>${esc(p.name)}</h2><p class="modalDesc">${esc(p.desc)}</p>
  ${deliverableHTML}
  <div class="meta"><span>✓ ${esc(p.compat)}</span><span>✓ DIGITAL PRODUCT</span>${p.featured?"<span>✦ FEATURED</span>":""}</div><h3 style="margin-bottom:18px">${money(p.price)}</h3><button class="primary full" onclick="addCart('${p.id}')">ADD TO CART →</button>`;
@@ -123,7 +150,6 @@ window.removeCart = removeCart;
 function openCart(){updateCart();$("cartModal").classList.add("show");flash()}
 window.openCart = openCart;
 
-// UPDATED: Redirects to payment.html now
 async function checkout(){
  if(!cart.length)return toast("Your cart is empty.");
  const email=prompt("Enter your email for the payment receipt and order:");
@@ -239,9 +265,9 @@ function setHeroBest(type, btn) {
 
   const showcase = document.getElementById('heroBestShowcase');
   showcase.innerHTML = `<article class="product" style="width:100%; box-shadow:none; background:#090909; border-color:#2a2a2a; display:flex; flex-direction:row; align-items:center; overflow:hidden;">
-    <div class="art" style="width:150px; height:150px; flex-shrink:0;">
+    <div class="art" style="width:150px; height:150px; flex-shrink:0; padding:0;">
       <span class="tag">${label(p.type)}</span>
-      ${p.image ? `<img src="${p.image}" alt="${esc(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder" style="display:none">${label(p.type)}</div>` : `<div class="placeholder">${label(p.type)}</div>`}
+      ${getMediaHTML(p.image, p.name, label(p.type))}
     </div>
     <div class="info" style="flex:1; padding:20px; display:flex; flex-direction:column; justify-content:center;">
       <h3 style="font-size:16px; margin-bottom:8px;">${esc(p.name)}</h3>
